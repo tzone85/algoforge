@@ -155,7 +155,8 @@ export default function App() {
 
   const handleRunCode = useCallback(
     async (req: RunCodeRequest): Promise<RunCodeResponse> => {
-      const res = await runCode(req);
+      const targetQuestion = questions.find((q) => q.id === req.questionId);
+      const res = await runCode(req, targetQuestion);
       if (req.mode === 'submit' && res.passedAll && activeAssessment) {
         setActiveAssessment((prev) => {
           if (!prev) return null;
@@ -173,7 +174,7 @@ export default function App() {
       }
       return res;
     },
-    [activeAssessment],
+    [activeAssessment, questions],
   );
 
   const handlePickRandom = useCallback(() => {

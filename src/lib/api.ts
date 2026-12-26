@@ -4,6 +4,8 @@ import type {
   RunCodeResponse,
   UserState,
 } from '../shared/types';
+import { BUILTIN_QUESTIONS } from '../data/questions';
+import { runCodeInBrowser } from './browserRunner';
 
 const STORAGE_KEYS = {
   QUESTIONS_CACHE: 'algoforge_questions_cache_v1',
@@ -69,84 +71,92 @@ async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
+function isLocalBackend(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1')
+  );
+}
+
 export async function fetchQuestions(): Promise<Question[]> {
-  try {
-    const questions = await apiFetch<Question[]>('/api/questions');
-    writeLocalStorage(STORAGE_KEYS.QUESTIONS_CACHE, questions);
-    return questions;
-  } catch {
-    const cached = readLocalStorage<Question[]>(STORAGE_KEYS.QUESTIONS_CACHE, []);
-    const custom = readLocalStorage<Question[]>(STORAGE_KEYS.CUSTOM_QUESTIONS, []);
-    return mergeQuestionsById(cached, custom);
+  if (isLocalBackend()) {
+    try {
+      const questions = await apiFetch<Question[]>('/api/questions');
+      writeLocalStorage(STORAGE_KEYS.QUESTIONS_CACHE, questions);
+      return questions;
+    } catch {
+      // Fall through to local built-in + custom merge
+    }
   }
+  const custom = readLocalStorage<Question[]>(STORAGE_KEYS.CUSTOM_QUESTIONS, []);
+  return mergeQuestionsById(BUILTIN_QUESTIONS, custom);
 }
 
 export async function saveCustomQuestion(q: Question): Promise<Question> {
   const payload: Question = { ...q, isCustom: true };
-  try {
-    const saved = await apiFetch<Question>('/api/questions', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
-    const cached = readLocalStorage<Question[]>(STORAGE_KEYS.QUESTIONS_CACHE, []);
-    writeLocalStorage(
-      STORAGE_KEYS.QUESTIONS_CACHE,
-      mergeQuestionsById(cached, [saved]),
-    );
-    return saved;
-  } catch {
-    const custom = readLocalStorage<Question[]>(STORAGE_KEYS.CUSTOM_QUESTIONS, []);
-    const updatedCustom = mergeQuestionsById(custom, [payload]);
-    writeLocalStorage(STORAGE_KEYS.CUSTOM_QUESTIONS, updatedCustom);
-
-    const cached = readLocalStorage<Question[]>(STORAGE_KEYS.QUESTIONS_CACHE, []);
-    writeLocalStorage(
-      STORAGE_KEYS.QUESTIONS_CACHE,
-      mergeQuestionsById(cached, [payload]),
-    );
-    return payload;
+  if (isLocalBackend()) {
+    try {
+      const saved = await apiFetch<Question>('/api/questions', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      const cached = readLocalStorage<Question[]>(STORAGE_KEYS.QUESTIONS_CACHE, []);
+      writeLocalStorage(
+        STORAGE_KEYS.QUESTIONS_CACHE,
+        mergeQuestionsById(cached, [saved]),
+      );
+      return saved;
+    } catch {
+      // Fall through to localStorage
+    }
   }
+  const custom = readLocalStorage<Question[]>(STORAGE_KEYS.CUSTOM_QUESTIONS, []);
+  writeLocalStorage(
+    STORAGE_KEYS.CUSTOM_QUESTIONS,
+    mergeQuestionsById(custom, [payload]),
+  );
+  return payload;
 }
 
 export async function updateQuestion(id: string, q: Question): Promise<Question> {
   const payload: Question = { ...q, id };
-  try {
-    const updated = await apiFetch<Question>(
-      `/api/questions/${encodeURIComponent(id)}`,
-      {
-        method: 'PUT',
-        body: JSON.stringify(payload),
-      },
-    );
-    const cached = readLocalStorage<Question[]>(STORAGE_KEYS.QUESTIONS_CACHE, []);
-    writeLocalStorage(
-      STORAGE_KEYS.QUESTIONS_CACHE,
-      mergeQuestionsById(cached, [updated]),
-    );
-    return updated;
-  } catch {
-    const custom = readLocalStorage<Question[]>(STORAGE_KEYS.CUSTOM_QUESTIONS, []);
-    writeLocalStorage(
-      STORAGE_KEYS.CUSTOM_QUESTIONS,
-      mergeQuestionsById(custom, [payload]),
-    );
-
-    const cached = readLocalStorage<Question[]>(STORAGE_KEYS.QUESTIONS_CACHE, []);
-    writeLocalStorage(
-      STORAGE_KEYS.QUESTIONS_CACHE,
-      mergeQuestionsById(cached, [payload]),
-    );
-    return payload;
+  if (isLocalBackend()) {
+    try {
+      const updated = await apiFetch<Question>(
+        `/api/questions/${encodeURIComponent(id)}`,
+        {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+        },
+      );
+      const cached = readLocalStorage<Question[]>(STORAGE_KEYS.QUESTIONS_CACHE, []);
+      writeLocalStorage(
+        STORAGE_KEYS.QUESTIONS_CACHE,
+        mergeQuestionsById(cached, [updated]),
+      );
+      return updated;
+    } catch {
+      // Fall through to localStorage
+    }
   }
+  const custom = readLocalStorage<Question[]>(STORAGE_KEYS.CUSTOM_QUESTIONS, []);
+  writeLocalStorage(
+    STORAGE_KEYS.CUSTOM_QUESTIONS,
+    mergeQuestionsById(custom, [payload]),
+  );
+  return payload;
 }
 
 export async function deleteCustomQuestion(id: string): Promise<void> {
-  try {
-    await apiFetch<void>(`/api/questions/${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-    });
-  } catch {
-    // Fallback to local cleanup below
+  if (isLocalBackend()) {
+    try {
+      await apiFetch<void>(`/api/questions/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+    } catch {
+      // Fallback to local cleanup below
+    }
   }
 
   const custom = readLocalStorage<Question[]>(STORAGE_KEYS.CUSTOM_QUESTIONS, []);
@@ -163,63 +173,88 @@ export async function deleteCustomQuestion(id: string): Promise<void> {
 }
 
 export async function fetchUserState(): Promise<UserState> {
-  try {
-    const state = await apiFetch<UserState>('/api/state');
-    const merged: UserState = {
-      ...DEFAULT_USER_STATE,
-      ...state,
-      progress: state.progress ?? {},
-      assessmentAttempts: state.assessmentAttempts ?? [],
-    };
-    writeLocalStorage(STORAGE_KEYS.USER_STATE, merged);
-    return merged;
-  } catch {
-    const local = readLocalStorage<Partial<UserState>>(
-      STORAGE_KEYS.USER_STATE,
-      DEFAULT_USER_STATE,
-    );
-    return {
-      ...DEFAULT_USER_STATE,
-      ...local,
-      progress: local.progress ?? {},
-      assessmentAttempts: local.assessmentAttempts ?? [],
-    };
+  if (isLocalBackend()) {
+    try {
+      const state = await apiFetch<UserState>('/api/state');
+      const merged: UserState = {
+        ...DEFAULT_USER_STATE,
+        ...state,
+        progress: state.progress ?? {},
+        assessmentAttempts: state.assessmentAttempts ?? [],
+      };
+      writeLocalStorage(STORAGE_KEYS.USER_STATE, merged);
+      return merged;
+    } catch {
+      // Fall through to localStorage
+    }
   }
+  const local = readLocalStorage<Partial<UserState>>(
+    STORAGE_KEYS.USER_STATE,
+    DEFAULT_USER_STATE,
+  );
+  return {
+    ...DEFAULT_USER_STATE,
+    ...local,
+    progress: local.progress ?? {},
+    assessmentAttempts: local.assessmentAttempts ?? [],
+  };
 }
 
 export async function saveUserState(state: UserState): Promise<UserState> {
   writeLocalStorage(STORAGE_KEYS.USER_STATE, state);
-  try {
-    const saved = await apiFetch<UserState>('/api/state', {
-      method: 'PUT',
-      body: JSON.stringify(state),
-    });
-    writeLocalStorage(STORAGE_KEYS.USER_STATE, saved);
-    return saved;
-  } catch {
-    return state;
+  if (isLocalBackend()) {
+    try {
+      const saved = await apiFetch<UserState>('/api/state', {
+        method: 'PUT',
+        body: JSON.stringify(state),
+      });
+      writeLocalStorage(STORAGE_KEYS.USER_STATE, saved);
+      return saved;
+    } catch {
+      return state;
+    }
   }
+  return state;
 }
 
-export async function runCode(req: RunCodeRequest): Promise<RunCodeResponse> {
-  try {
-    return await apiFetch<RunCodeResponse>('/api/run', {
-      method: 'POST',
-      body: JSON.stringify(req),
-    });
-  } catch (err) {
-    const message =
-      err instanceof Error
-        ? err.message
-        : 'Unable to reach the code execution server.';
+export async function runCode(
+  req: RunCodeRequest,
+  question?: Question,
+): Promise<RunCodeResponse> {
+  const isLocalHost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1');
+
+  if (isLocalHost) {
+    try {
+      return await apiFetch<RunCodeResponse>('/api/run', {
+        method: 'POST',
+        body: JSON.stringify(req),
+      });
+    } catch {
+      // Fall through to browser runner below
+    }
+  }
+
+  const targetQuestion =
+    question ??
+    mergeQuestionsById(
+      BUILTIN_QUESTIONS,
+      readLocalStorage<Question[]>(STORAGE_KEYS.CUSTOM_QUESTIONS, []),
+    ).find((q) => q.id === req.questionId);
+
+  if (!targetQuestion) {
     return {
       passedAll: false,
       passedCount: 0,
       totalCount: 0,
       totalDurationMs: 0,
       results: [],
-      compileError: `Execution backend unreachable: ${message}`,
-      rawOutput: `Error: ${message}\nMake sure the AlgoForge backend server is running.`,
+      compileError: `Question "${req.questionId}" was not found.`,
+      rawOutput: `Error: Question "${req.questionId}" was not found.`,
     };
   }
+
+  return runCodeInBrowser(req, targetQuestion);
 }
