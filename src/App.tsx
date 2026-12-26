@@ -8,9 +8,15 @@ import type {
   RunCodeResponse,
   UserState,
 } from './shared/types';
+import type { ProductTrackId, SuiteProgress } from './shared/suiteTypes';
 import { BUILTIN_QUESTIONS } from './data/questions';
 import { CRASH_COURSE_LESSONS } from './data/crashCourse';
 import { CURATED_ASSESSMENTS } from './data/assessments';
+import {
+  BEHAVIORAL_TOPICS,
+  SPECIALIZED_TRACKS,
+  TRACK_BY_ID,
+} from './data/suite';
 import {
   DEFAULT_USER_STATE,
   deleteCustomQuestion,
@@ -29,6 +35,11 @@ import {
   AssessmentsView,
 } from './components/pages/AssessmentsView';
 import { QuestionStudio } from './components/pages/QuestionStudio';
+import {
+  CertificatesView,
+  type TrackProgressSummary,
+} from './components/pages/CertificatesView';
+import { TrackHubView } from './components/shared/TrackHubView';
 import { WorkspaceView } from './components/workspace/WorkspaceView';
 
 interface ActiveAssessmentSession {
@@ -37,9 +48,56 @@ interface ActiveAssessmentSession {
   passedQuestionIds: string[];
 }
 
+const SUITE_PROGRESS_KEY = 'algoforge_suite_progress_v1';
+
+const DEFAULT_SUITE_PROGRESS: SuiteProgress = {
+  completedLessonIds: [],
+  completedDesignIds: [],
+  completedFrontendIds: [],
+  designScratchpads: {},
+  quizBestScores: {},
+};
+
+function loadSuiteProgress(): SuiteProgress {
+  try {
+    const raw = window.localStorage.getItem(SUITE_PROGRESS_KEY);
+    if (!raw) return DEFAULT_SUITE_PROGRESS;
+    const parsed = JSON.parse(raw) as Partial<SuiteProgress>;
+    return {
+      completedLessonIds: Array.isArray(parsed.completedLessonIds)
+        ? parsed.completedLessonIds
+        : [],
+      completedDesignIds: Array.isArray(parsed.completedDesignIds)
+        ? parsed.completedDesignIds
+        : [],
+      completedFrontendIds: Array.isArray(parsed.completedFrontendIds)
+        ? parsed.completedFrontendIds
+        : [],
+      designScratchpads:
+        parsed.designScratchpads && typeof parsed.designScratchpads === 'object'
+          ? parsed.designScratchpads
+          : {},
+      quizBestScores:
+        parsed.quizBestScores && typeof parsed.quizBestScores === 'object'
+          ? parsed.quizBestScores
+          : {},
+    };
+  } catch {
+    return DEFAULT_SUITE_PROGRESS;
+  }
+}
+
+function toggleId(list: string[], id: string): string[] {
+  return list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+}
+
 export default function App() {
   const [questions, setQuestions] = useState<Question[]>(BUILTIN_QUESTIONS);
   const [userState, setUserState] = useState<UserState>(DEFAULT_USER_STATE);
+  const [suiteProgress, setSuiteProgress] = useState<SuiteProgress>(() =>
+    loadSuiteProgress(),
+  );
+  const [activeTrack, setActiveTrack] = useState<ProductTrackId>('algorithms');
   const [activeTab, setActiveTab] = useState<NavTab>('questions');
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(
     null,
@@ -54,6 +112,18 @@ export default function App() {
   const [loading, setLoading] = useState(true);
 
   const saveTimerRef = useRef<number | null>(null);
+
+  // Persist suite progress
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        SUITE_PROGRESS_KEY,
+        JSON.stringify(suiteProgress),
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [suiteProgress]);
 
   // Hydrate questions & user state from backend API (with localStorage fallback)
   useEffect(() => {
@@ -107,6 +177,41 @@ export default function App() {
       (q) => userState.progress[q.id]?.status === 'completed',
     ).length;
   }, [questions, userState.progress]);
+
+  const trackSummaries: TrackProgressSummary[] = useMemo(() => {
+    const algoSummary: TrackProgressSummary = {
+      id: 'algorithms',
+      name: 'Algorithms & Data Structures',
+      completedItems: solvedCount,
+      totalItems: questions.length,
+    };
+
+    const others: TrackProgressSummary[] = SPECIALIZED_TRACKS.map((track) => {
+      const lessonIds = new Set(track.lessons.map((l) => l.id));
+      const designIds = new Set(track.designQuestions.map((d) => d.id));
+      const feIds = new Set((track.frontendChallenges ?? []).map((f) => f.id));
+
+      const completedLessons = suiteProgress.completedLessonIds.filter((id) =>
+        lessonIds.has(id),
+      ).length;
+      const completedDesigns = suiteProgress.completedDesignIds.filter((id) =>
+        designIds.has(id),
+      ).length;
+      const completedFe = suiteProgress.completedFrontendIds.filter((id) =>
+        feIds.has(id),
+      ).length;
+
+      return {
+        id: track.id,
+        name: track.name,
+        completedItems: completedLessons + completedDesigns + completedFe,
+        totalItems: lessonIds.size + designIds.size + feIds.size,
+        quizBestScore: suiteProgress.quizBestScores[track.id],
+      };
+    });
+
+    return [algoSummary, ...others];
+  }, [questions.length, solvedCount, suiteProgress]);
 
   const getQuestionProgress = useCallback(
     (qId: string): QuestionProgress => {
@@ -185,6 +290,7 @@ export default function App() {
     const pool = unsolved.length > 0 ? unsolved : questions;
     const pick = pool[Math.floor(Math.random() * pool.length)];
     setActiveAssessment(null);
+    setActiveTrack('algorithms');
     setSelectedQuestionId(pick.id);
     setActiveTab('questions');
   }, [questions, userState.progress]);
@@ -192,13 +298,24 @@ export default function App() {
   const handleNavigate = useCallback((tab: NavTab) => {
     setSelectedQuestionId(null);
     setActiveAssessment(null);
+    if (tab === 'questions' || tab === 'crash-course' || tab === 'assessments') {
+      setActiveTrack('algorithms');
+    }
     setActiveTab(tab);
+  }, []);
+
+  const handleSelectTrack = useCallback((trackId: ProductTrackId) => {
+    setSelectedQuestionId(null);
+    setActiveAssessment(null);
+    setActiveTrack(trackId);
+    setActiveTab('questions');
   }, []);
 
   const handleStartAssessment = useCallback((assessment: Assessment) => {
     const firstId = assessment.questionIds[0];
     if (!firstId) return;
     setAssessmentSummary(null);
+    setActiveTrack('algorithms');
     setActiveAssessment({
       assessment,
       startedAt: new Date().toISOString(),
@@ -258,6 +375,56 @@ export default function App() {
     setSelectedQuestionId((curr) => (curr === id ? null : curr));
   }, []);
 
+  const handleToggleLesson = useCallback((id: string) => {
+    setSuiteProgress((prev) => ({
+      ...prev,
+      completedLessonIds: toggleId(prev.completedLessonIds, id),
+    }));
+  }, []);
+
+  const handleToggleDesign = useCallback((id: string) => {
+    setSuiteProgress((prev) => ({
+      ...prev,
+      completedDesignIds: toggleId(prev.completedDesignIds, id),
+    }));
+  }, []);
+
+  const handleToggleFrontend = useCallback((id: string) => {
+    setSuiteProgress((prev) => ({
+      ...prev,
+      completedFrontendIds: toggleId(prev.completedFrontendIds, id),
+    }));
+  }, []);
+
+  const handleChangeDesignScratchpad = useCallback(
+    (id: string, text: string) => {
+      setSuiteProgress((prev) => ({
+        ...prev,
+        designScratchpads: {
+          ...prev.designScratchpads,
+          [id]: text,
+        },
+      }));
+    },
+    [],
+  );
+
+  const handleRecordQuizScore = useCallback(
+    (trackId: string, scorePercent: number) => {
+      setSuiteProgress((prev) => {
+        const currentBest = prev.quizBestScores[trackId] ?? -1;
+        return {
+          ...prev,
+          quizBestScores: {
+            ...prev.quizBestScores,
+            [trackId]: Math.max(currentBest, scorePercent),
+          },
+        };
+      });
+    },
+    [],
+  );
+
   if (loading && questions.length === 0) {
     return (
       <div className="min-h-screen bg-[#f8fafc] flex items-center justify-center text-slate-600 text-sm">
@@ -310,6 +477,9 @@ export default function App() {
     );
   }
 
+  const activeSpecializedTrack =
+    activeTrack !== 'algorithms' ? TRACK_BY_ID[activeTrack] : null;
+
   return (
     <div className="min-h-screen af-canvas text-slate-900 flex flex-col">
       <Navbar
@@ -318,6 +488,8 @@ export default function App() {
         solvedCount={solvedCount}
         totalCount={questions.length}
         onPickRandom={handlePickRandom}
+        activeTrack={activeTrack}
+        onSelectTrack={handleSelectTrack}
       />
 
       <main className="flex-1">
@@ -347,7 +519,35 @@ export default function App() {
           </div>
         )}
 
-        {activeTab === 'questions' && (
+        {activeTab === 'studio' ? (
+          <QuestionStudio
+            questions={questions}
+            onSaveQuestion={handleSaveQuestion}
+            onDeleteQuestion={handleDeleteQuestion}
+            onOpenInWorkspace={(id) => {
+              setActiveAssessment(null);
+              setActiveTrack('algorithms');
+              setSelectedQuestionId(id);
+            }}
+          />
+        ) : activeTab === 'certificates' ? (
+          <CertificatesView
+            trackSummaries={trackSummaries}
+            behavioralTopics={BEHAVIORAL_TOPICS}
+            onOpenTrack={handleSelectTrack}
+          />
+        ) : activeSpecializedTrack ? (
+          <TrackHubView
+            key={activeSpecializedTrack.id}
+            track={activeSpecializedTrack}
+            suiteProgress={suiteProgress}
+            onToggleLesson={handleToggleLesson}
+            onToggleDesign={handleToggleDesign}
+            onToggleFrontend={handleToggleFrontend}
+            onChangeDesignScratchpad={handleChangeDesignScratchpad}
+            onRecordQuizScore={handleRecordQuizScore}
+          />
+        ) : activeTab === 'questions' ? (
           <QuestionsLibrary
             questions={questions}
             progress={userState.progress}
@@ -355,30 +555,14 @@ export default function App() {
             onPickRandom={handlePickRandom}
             onOpenStudio={() => setActiveTab('studio')}
           />
-        )}
-
-        {activeTab === 'crash-course' && (
+        ) : activeTab === 'crash-course' ? (
           <CrashCourseView lessons={CRASH_COURSE_LESSONS} />
-        )}
-
-        {activeTab === 'assessments' && (
+        ) : (
           <AssessmentsView
             assessments={CURATED_ASSESSMENTS}
             questions={questions}
             attempts={userState.assessmentAttempts}
             onStartAssessment={handleStartAssessment}
-          />
-        )}
-
-        {activeTab === 'studio' && (
-          <QuestionStudio
-            questions={questions}
-            onSaveQuestion={handleSaveQuestion}
-            onDeleteQuestion={handleDeleteQuestion}
-            onOpenInWorkspace={(id) => {
-              setActiveAssessment(null);
-              setSelectedQuestionId(id);
-            }}
           />
         )}
       </main>
