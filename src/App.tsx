@@ -260,7 +260,7 @@ export default function App() {
 
   if (loading && questions.length === 0) {
     return (
-      <div className="min-h-screen bg-[#02203c] flex items-center justify-center text-slate-300">
+      <div className="min-h-screen bg-[#f8fafc] flex items-center justify-center text-slate-600 text-sm">
         Loading AlgoForge...
       </div>
     );
@@ -281,7 +281,7 @@ export default function App() {
     ) : undefined;
 
     return (
-      <div className="h-screen w-screen overflow-hidden flex flex-col bg-[#02203c]">
+      <div className="h-screen w-screen overflow-hidden flex flex-col bg-[#f8fafc]">
         <WorkspaceView
           question={selectedQuestion}
           progress={getQuestionProgress(selectedQuestion.id)}
@@ -311,7 +311,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen af-ambient-bg text-slate-100 flex flex-col">
+    <div className="min-h-screen af-canvas text-slate-900 flex flex-col">
       <Navbar
         activeTab={activeTab}
         onNavigate={handleNavigate}
@@ -322,15 +322,15 @@ export default function App() {
 
       <main className="flex-1">
         {assessmentSummary && activeTab === 'assessments' && (
-          <div className="max-w-6xl mx-auto px-6 pt-6">
-            <div className="rounded-xl border border-[#626ee3]/50 bg-[#15314b] p-5 flex flex-wrap items-center justify-between gap-4 shadow-lg">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+            <div className="rounded-lg border border-blue-200 bg-blue-50 px-5 py-4 flex flex-wrap items-center justify-between gap-4">
               <div>
-                <p className="text-xs uppercase tracking-wider text-indigo-300 font-semibold">
+                <p className="text-xs uppercase tracking-wider text-blue-700 font-semibold">
                   Assessment Completed
                 </p>
-                <h3 className="text-lg font-bold text-white mt-0.5">
-                  {assessmentSummary.assessment.title} —{' '}
-                  <span className="text-emerald-400">
+                <h3 className="text-base font-bold text-slate-900 mt-0.5">
+                  {assessmentSummary.assessment.title}:{' '}
+                  <span className="text-emerald-700">
                     {assessmentSummary.scorePercent}%
                   </span>{' '}
                   ({assessmentSummary.passedIds.length}/
@@ -339,7 +339,7 @@ export default function App() {
               </div>
               <button
                 onClick={() => setAssessmentSummary(null)}
-                className="px-3.5 py-1.5 rounded-lg text-sm font-medium bg-slate-700/60 hover:bg-slate-600/70 text-slate-200 transition-colors cursor-pointer"
+                className="px-3 py-1.5 rounded-md text-xs font-medium bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 transition-colors cursor-pointer"
               >
                 Dismiss
               </button>

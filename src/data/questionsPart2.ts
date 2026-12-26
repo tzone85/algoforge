@@ -55,7 +55,7 @@ Some of the input arrays in \`streams\` may be empty. Aim for \`O(n log k)\` tim
       conceptualOverview: [
         'Concatenating all streams and sorting takes O(n log n), which ignores the fact that each stream is already sorted.',
         'With a min-heap of size at most `k`, we only track the single smallest unconsumed item from each stream.',
-        'Every time we pop the minimum item, we advance only that stream by one index and insert its next item—resulting in O(log k) work per element.',
+        'Every time we pop the minimum item, we advance only that stream by one index and insert its next item, resulting in O(log k) work per element.',
       ],
       codeWalkthrough: [
         'Implement a lightweight binary min-heap (or use `heapq` in Python) ordered by the numeric value.',
@@ -214,7 +214,7 @@ Your algorithm must run in **O(log n)** time.`,
     walkthrough: {
       conceptualOverview: [
         'A rotated sorted array has at most one "cliff" where the sequence drops from the maximum value back to the minimum value.',
-        'When we compute `mid`, that cliff lies in either the left half or the right half—meaning the OTHER half is completely monotonic (sorted).',
+        'When we compute `mid`, that cliff lies in either the left half or the right half, meaning the OTHER half is completely monotonic (sorted).',
         'We can test in O(1) whether `target` falls inside the sorted half’s `[min, max]` range. If yes, search there; if no, it must be in the other half.',
       ],
       codeWalkthrough: [
@@ -294,7 +294,7 @@ Given a non-empty string of digits \`digits\`, return an array of all possible m
     ],
     walkthrough: {
       conceptualOverview: [
-        'Each position in `digits` independently branches into 1, 3, or 4 possible characters—making this a Cartesian product naturally solved with recursive backtracking.',
+        'Each position in `digits` independently branches into 1, 3, or 4 possible characters, making this a Cartesian product naturally solved with recursive backtracking.',
         'Reusing a single fixed-length `buffer` array avoids allocating intermediate prefix strings at every internal node of the recursion tree.',
         'Because the keypad strings (`"abc"`, `"wxyz"`, etc.) are already sorted alphabetically, visiting them in order automatically produces lexicographically sorted output.',
       ],
@@ -406,7 +406,7 @@ If one meeting ends at time \`t\` and another meeting starts at exact time \`t\`
     ],
     walkthrough: {
       conceptualOverview: [
-        'We do not care which specific meeting finishes—only how many meetings are active at the same moment. Decoupling start events from end events turns the problem into a clean chronological sweep.',
+        'We do not care which specific meeting finishes, only how many meetings are active at the same moment. Decoupling start events from end events turns the problem into a clean chronological sweep.',
         'At any timestamp where a meeting ends and another starts simultaneously (`starts[s] === ends[e]`), processing the end event first (`else` branch) frees the room before the new meeting occupies it.',
         'The peak value of `active` across the sweep is both necessary (all those meetings overlap at once) and sufficient (we can greedily assign any free room to the next starting meeting).',
       ],
@@ -454,7 +454,7 @@ A **path** is a sequence of connected nodes where each node appears at most once
     ],
     hints: [
       'For any node acting as the highest point (turning point) of a path, the best path through it is `node.value + max(0, leftGain) + max(0, rightGain)`.',
-      'However, when returning a gain upward to the node’s parent, a path cannot split into both branches—it can only continue down ONE side: `node.value + max(0, leftGain, rightGain)`.',
+      'However, when returning a gain upward to the node’s parent, a path cannot split into both branches, it can only continue down ONE side: `node.value + max(0, leftGain, rightGain)`.',
       'Use post-order DFS to compute each subtree’s single-branch gain while updating a global `bestSum` with the split path sum at every node.',
     ],
     optimalComplexity: {
@@ -487,7 +487,7 @@ A **path** is a sequence of connected nodes where each node appears at most once
     walkthrough: {
       conceptualOverview: [
         'Every path in a binary tree has a unique highest node (its lowest common ancestor). At that turning point, the path can include both a left downward branch and a right downward branch.',
-        'If a child subtree’s best downward gain is negative, we are better off excluding it completely—hence `Math.max(0, maxGain(child))`.',
+        'If a child subtree’s best downward gain is negative, we are better off excluding it completely, hence `Math.max(0, maxGain(child))`.',
         'Crucially, we initialize `best = -Infinity` (not `0`), because if every node in the tree is negative, the optimal non-empty path is the single least-negative node.',
       ],
       codeWalkthrough: [
@@ -636,7 +636,7 @@ Build a **Trie (Prefix Tree)** from \`words\` and scan \`document\` against it r
       conceptualOverview: [
         'Searching `W` dictionary words independently against a document takes O(W * N * L) time in the worst case.',
         'Inserting all `W` words into a single Trie shares common prefixes and lets us test all `W` words simultaneously from any starting position `i` in `document`.',
-        'Notice that we do NOT stop when we hit an `END` marker—a shorter word (like `"algo"`) might be a prefix of a longer word (like `"algoforge"`), so we keep descending until a character misses.',
+        'Notice that we do NOT stop when we hit an `END` marker, a shorter word (like `"algo"`) might be a prefix of a longer word (like `"algoforge"`), so we keep descending until a character misses.',
       ],
       codeWalkthrough: [
         'Build a dictionary-based Trie from `words`, marking terminal nodes with a sentinel key storing the word.',
@@ -646,7 +646,7 @@ Build a **Trie (Prefix Tree)** from \`words\` and scan \`document\` against it r
       ],
       keyTakeaways: [
         'Tries shine whenever multiple patterns share prefixes or must be matched simultaneously against a stream.',
-        'Never `break` upon finding a terminal marker—longer words may continue beneath the same node.',
+        'Never `break` upon finding a terminal marker, longer words may continue beneath the same node.',
         'For even larger alphabets/documents, Aho-Corasick extends this Trie with failure links for O(N + total matches) time.',
       ],
     },

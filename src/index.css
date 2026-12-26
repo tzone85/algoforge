@@ -2,15 +2,17 @@
 
 @layer base {
   :root {
-    --bg-canvas: #04111f;
-    --bg-deep: #020b15;
-    --bg-surface: #0a1d32;
-    --bg-panel: #0e253d;
-    --bg-elevated: #143252;
-    --accent: #6366f1;
-    --accent-bright: #818cf8;
-    --accent-cyan: #38bdf8;
-    --border-subtle: rgba(148, 163, 184, 0.13);
+    --bg-canvas: #f8fafc;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f1f5f9;
+    --border-default: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --brand-primary: #1d4ed8;
+    --brand-hover: #1e40af;
+    --brand-subtle: #eff6ff;
   }
 
   html {
@@ -18,54 +20,35 @@
   }
 
   body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background-color: var(--bg-canvas);
-    color: #f1f5f9;
+    color: var(--text-primary);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   code, pre, .font-mono {
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
 }
 
-/* Ambient radial spotlight & subtle architectural grid */
-.af-ambient-bg {
-  background-color: #04111f;
-  background-image:
-    radial-gradient(ellipse 80% 45% at 50% -12%, rgba(99, 102, 241, 0.19), transparent 70%),
-    radial-gradient(ellipse 50% 35% at 85% 10%, rgba(56, 189, 248, 0.08), transparent 60%);
-}
-
-.af-grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
-  background-size: 32px 32px;
+/* Enterprise surface primitives */
+.af-canvas {
+  background-color: #f8fafc;
 }
 
 .af-card {
-  background: linear-gradient(180deg, rgba(14, 37, 61, 0.78) 0%, rgba(9, 27, 46, 0.88) 100%);
-  border: 1px solid rgba(148, 163, 184, 0.13);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 12px 32px -12px rgba(0, 0, 0, 0.55);
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
 }
 
 .af-card-hover {
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 180ms ease,
-    box-shadow 180ms ease,
-    background 180ms ease;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
 }
 
 .af-card-hover:hover {
-  transform: translateY(-2px);
-  border-color: rgba(129, 140, 248, 0.38);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.09),
-    0 16px 36px -12px rgba(99, 102, 241, 0.22),
-    0 8px 20px -10px rgba(0, 0, 0, 0.6);
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.08);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -76,40 +59,41 @@
   scrollbar-width: none;
 }
 
-/* Custom sleek dark scrollbars */
+/* Clean neutral scrollbars */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #030d18;
+  background: #f1f5f9;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1b3857;
-  border-radius: 9999px;
+  background: #cbd5e1;
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #2b527a;
+  background: #94a3b8;
 }
 
-/* CodeMirror premium dark theme tuning */
+/* CodeMirror light enterprise IDE styling */
 .cm-editor {
   height: 100%;
-  background-color: #051322 !important;
+  background-color: #ffffff !important;
+  color: #0f172a !important;
   outline: none !important;
 }
 .cm-editor.cm-focused {
   outline: none !important;
 }
 .cm-gutters {
-  background-color: #030e1a !important;
-  border-right: 1px solid rgba(148, 163, 184, 0.1) !important;
-  color: #475569 !important;
+  background-color: #f8fafc !important;
+  border-right: 1px solid #e2e8f0 !important;
+  color: #94a3b8 !important;
 }
 .cm-activeLine {
-  background-color: rgba(99, 102, 241, 0.08) !important;
+  background-color: #f1f5f9 !important;
 }
 .cm-activeLineGutter {
-  background-color: rgba(99, 102, 241, 0.12) !important;
-  color: #94a3b8 !important;
+  background-color: #e2e8f0 !important;
+  color: #334155 !important;
 }

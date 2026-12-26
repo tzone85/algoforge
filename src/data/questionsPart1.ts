@@ -181,7 +181,7 @@ Aim for an \`O(n)\` time solution without calling a general-purpose sort.`,
     category: 'Strings',
     functionName: 'shiftCipher',
     parameterNames: ['text', 'shift'],
-    prompt: `Write a function \`shiftCipher(text, shift)\` that shifts every lowercase English letter (\`'a'\`–\`'z'\`) in \`text\` forward through the alphabet by \`shift\` positions, wrapping around from \`'z'\` back to \`'a'\`.
+    prompt: `Write a function \`shiftCipher(text, shift)\` that shifts every lowercase English letter (\`'a'\`-\`'z'\`) in \`text\` forward through the alphabet by \`shift\` positions, wrapping around from \`'z'\` back to \`'a'\`.
 
 - \`shift\` may be larger than \`26\`, zero, or **negative** (which shifts backward).
 - Non-lowercase characters (spaces, punctuation, digits, etc.) must remain unchanged.`,
@@ -346,7 +346,7 @@ For example, twelve consecutive \`'A'\` characters encode as \`"9A3A"\` rather t
 
 Traverse the linked list starting at \`headId\`, skip any consecutive nodes that share the same \`value\` (keeping only the first occurrence of each value), and return the resulting deduplicated sequence of node values as an array of numbers.
 
-Note that \`nodes\` may appear in arbitrary order in the input array—you must follow the \`next\` pointers starting from \`headId\`.`,
+Note that \`nodes\` may appear in arbitrary order in the input array, you must follow the \`next\` pointers starting from \`headId\`.`,
     sampleInput: `nodes = [\n  { id: "n1", value: 1, next: "n2" },\n  { id: "n2", value: 1, next: "n3" },\n  { id: "n3", value: 3, next: "n4" },\n  { id: "n4", value: 4, next: "n5" },\n  { id: "n5", value: 4, next: null }\n]\nheadId = "n1"`,
     sampleOutput: `[1, 3, 4]`,
     constraints: [
@@ -536,7 +536,7 @@ A leaf is a node with both \`left === null\` and \`right === null\`. If \`tree\`
     walkthrough: {
       conceptualOverview: [
         'Every root-to-leaf path shares a prefix with sibling paths. Rather than recomputing sums from the root for each leaf, pass the cumulative sum downward during DFS.',
-        'Checking `node.left === null && node.right === null` accurately identifies true leaves—a node with only one child is not a leaf!',
+        'Checking `node.left === null && node.right === null` accurately identifies true leaves, a node with only one child is not a leaf!',
         'Visiting `node.left` before `node.right` ensures the output array is ordered strictly from leftmost leaf to rightmost leaf.',
       ],
       codeWalkthrough: [
@@ -778,7 +778,7 @@ Remember the BST invariant: every node in \`node.left\` has a value strictly les
 - \`1\` represents water
 - \`0\` represents land
 
-A **water basin** is a group of \`1\`s connected **4-directionally** (up, down, left, right—not diagonally).
+A **water basin** is a group of \`1\`s connected **4-directionally** (up, down, left, right, not diagonally).
 
 Return an array of the sizes (number of cells) of all distinct water basins in \`grid\`, **sorted in ascending order**.`,
     sampleInput: `grid = [\n  [1, 0, 0, 1, 0],\n  [1, 0, 1, 0, 0],\n  [0, 0, 1, 0, 1],\n  [1, 0, 1, 0, 1],\n  [1, 0, 1, 1, 0]\n]`,
@@ -824,7 +824,7 @@ Return an array of the sizes (number of cells) of all distinct water basins in \
       conceptualOverview: [
         'Grid connectivity problems are classic implicit-graph connected-component searches: each cell is a node, and its up/down/left/right neighbors are its edges.',
         'Using an explicit stack (iterative DFS) avoids call-stack overflow on large snake-like grids where recursion depth could reach `R * C`.',
-        'Crucially, mark a neighbor as visited the moment you push it onto the stack rather than when popping it—otherwise the same cell can be pushed multiple times.',
+        'Crucially, mark a neighbor as visited the moment you push it onto the stack rather than when popping it, otherwise the same cell can be pushed multiple times.',
       ],
       codeWalkthrough: [
         'Guard against empty grids and allocate a `rows x cols` boolean `visited` table.',

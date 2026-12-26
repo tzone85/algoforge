@@ -11,7 +11,6 @@ import {
   Plus,
   Save,
   Search,
-  Sparkles,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -186,7 +185,9 @@ function questionToDraft(q: Question): QuestionDraft {
   };
 }
 
-function validateJsonString(raw: string): { ok: true; value: unknown } | { ok: false; error: string } {
+function validateJsonString(
+  raw: string,
+): { ok: true; value: unknown } | { ok: false; error: string } {
   try {
     return { ok: true, value: JSON.parse(raw) };
   } catch (err) {
@@ -270,7 +271,10 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
     setConfirmDelete(false);
     setDraft(cloned);
     setActiveTab('details');
-    showToast('success', `Duplicated "${q.title}". Edit and click Save Question.`);
+    showToast(
+      'success',
+      `Duplicated "${q.title}". Edit and click Save Question.`,
+    );
   };
 
   const handleExportAll = () => {
@@ -298,11 +302,17 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
 
       let importedCount = 0;
       for (const item of items) {
-        if (!item || typeof item !== 'object' || !item.title || !item.functionName) {
+        if (
+          !item ||
+          typeof item !== 'object' ||
+          !item.title ||
+          !item.functionName
+        ) {
           continue;
         }
         const safeId =
-          item.id || `${slugify(item.title)}-${Date.now().toString(36).slice(-4)}`;
+          item.id ||
+          `${slugify(item.title)}-${Date.now().toString(36).slice(-4)}`;
         const normalized: Question = {
           ...item,
           id: safeId,
@@ -363,7 +373,12 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
     for (let i = 0; i < draft.testCases.length; i++) {
       const tc = draft.testCases[i];
       const inRes = validateJsonString(tc.inputJson);
-      if (!inRes.ok || typeof inRes.value !== 'object' || inRes.value === null || Array.isArray(inRes.value)) {
+      if (
+        !inRes.ok ||
+        typeof inRes.value !== 'object' ||
+        inRes.value === null ||
+        Array.isArray(inRes.value)
+      ) {
         showToast(
           'error',
           `Test case "${tc.name || i + 1}" has invalid Input JSON (must be a JSON object).`,
@@ -396,8 +411,10 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
     const existingExtraSolutions = baseOrig?.solutions.slice(1) ?? [];
     const primarySolution = {
       name: draft.solutionName.trim() || 'Optimal Approach',
-      timeComplexity: draft.solutionTime.trim() || draft.optimalTime.trim() || 'O(n)',
-      spaceComplexity: draft.solutionSpace.trim() || draft.optimalSpace.trim() || 'O(1)',
+      timeComplexity:
+        draft.solutionTime.trim() || draft.optimalTime.trim() || 'O(n)',
+      spaceComplexity:
+        draft.solutionSpace.trim() || draft.optimalSpace.trim() || 'O(1)',
       explanation: draft.solutionExplanation.trim(),
       code: {
         ...(baseOrig?.solutions[0]?.code ?? {}),
@@ -433,9 +450,16 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
       },
       solutions: [primarySolution, ...existingExtraSolutions],
       walkthrough: baseOrig?.walkthrough ?? {
-        conceptualOverview: [draft.solutionExplanation || 'Break the problem down into clear sub-steps.'],
-        codeWalkthrough: ['Review the reference solution and trace edge cases carefully.'],
-        keyTakeaways: ['Verify time and space complexity against constraints.'],
+        conceptualOverview: [
+          draft.solutionExplanation ||
+            'Break the problem down into clear sub-steps.',
+        ],
+        codeWalkthrough: [
+          'Review the reference solution and trace edge cases carefully.',
+        ],
+        keyTakeaways: [
+          'Verify time and space complexity against constraints.',
+        ],
       },
       testCases: parsedTestCases,
       orderComparator: draft.orderComparator,
@@ -584,37 +608,37 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
   };
 
   const inputClass =
-    'w-full px-3.5 py-2 rounded-xl bg-[#04111f]/90 border border-white/[0.08] text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all';
+    'w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 transition-colors';
   const inputMonoClass =
-    'w-full px-3.5 py-2 rounded-xl bg-[#04111f]/90 border border-white/[0.08] text-sm font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all';
+    'w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-sm font-mono text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 transition-colors';
   const selectClass =
-    'w-full px-3 py-2 rounded-xl bg-[#04111f]/90 border border-white/[0.08] text-sm text-white focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all';
+    'w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 transition-colors';
   const codeTextareaClass =
-    'w-full px-4 py-3 rounded-xl bg-[#030e1a] border border-white/[0.08] text-xs sm:text-[13px] font-mono text-slate-100 leading-relaxed placeholder:text-slate-500 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all';
+    'w-full px-3.5 py-2.5 rounded-md bg-slate-50 border border-slate-300 text-xs sm:text-[13px] font-mono text-slate-800 leading-relaxed placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 transition-colors';
 
   const getDifficultyDot = (diff: Difficulty): string => {
     switch (diff) {
       case 'Easy':
-        return 'bg-emerald-400';
+        return 'bg-emerald-600';
       case 'Medium':
-        return 'bg-sky-400';
+        return 'bg-blue-600';
       case 'Hard':
-        return 'bg-rose-400';
+        return 'bg-amber-600';
       case 'Very Hard':
-        return 'bg-violet-400';
+        return 'bg-rose-600';
     }
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="grid grid-cols-1 lg:grid-cols-[324px_1fr] gap-6 items-start">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7">
+      <div className="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-6 items-start">
         {/* Left Sidebar: Existing Questions & Import/Export */}
-        <aside className="lg:sticky lg:top-20 af-card backdrop-blur-xl rounded-2xl p-4 space-y-4">
-          <div className="space-y-2.5">
+        <aside className="lg:sticky lg:top-20 af-card rounded-lg p-4 space-y-4">
+          <div className="space-y-2">
             <button
               type="button"
               onClick={handleCreateNew}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-b from-indigo-500 to-[#5661d6] hover:from-indigo-400 hover:to-[#626ee3] border border-indigo-300/25 shadow-[0_8px_22px_-6px_rgba(99,102,241,0.6),inset_0_1px_0_rgba(255,255,255,0.22)] active:scale-[0.98] transition-all cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-md text-sm font-medium text-white bg-blue-700 hover:bg-blue-800 transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Create New Question</span>
@@ -631,29 +655,29 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.09] active:scale-[0.98] transition-all cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 transition-colors cursor-pointer"
               >
-                <Upload className="w-3.5 h-3.5 text-indigo-300" />
+                <Upload className="w-3.5 h-3.5 text-slate-500" />
                 <span>Import JSON</span>
               </button>
               <button
                 type="button"
                 onClick={handleExportAll}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.09] active:scale-[0.98] transition-all cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 transition-colors cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5 text-sky-300" />
+                <Download className="w-3.5 h-3.5 text-slate-500" />
                 <span>Export All</span>
               </button>
             </div>
           </div>
 
           {/* Search & Source Filter */}
-          <div className="space-y-2.5 pt-3 border-t border-white/[0.08]">
+          <div className="space-y-2.5 pt-3 border-t border-slate-200">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 Question Bank
               </span>
-              <span className="text-[11px] font-mono text-slate-400 tabular-nums">
+              <span className="text-[11px] font-mono text-slate-500 tabular-nums">
                 {filteredQuestions.length} / {questions.length}
               </span>
             </div>
@@ -665,20 +689,20 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Filter questions..."
-                className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#04111f]/90 border border-white/[0.08] text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                className="w-full pl-8 pr-3 py-1.5 rounded-md bg-white border border-slate-300 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 transition-colors"
               />
             </div>
 
-            <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#04111f]/85 border border-white/[0.06] text-[11px] font-semibold">
+            <div className="grid grid-cols-3 gap-1 p-0.5 rounded-md bg-slate-100 border border-slate-200 text-[11px] font-medium">
               {(['all', 'custom', 'builtin'] as SourceFilter[]).map((f) => (
                 <button
                   key={f}
                   type="button"
                   onClick={() => setSourceFilter(f)}
-                  className={`py-1.5 rounded-lg capitalize border transition-all cursor-pointer ${
+                  className={`py-1 rounded capitalize transition-colors cursor-pointer ${
                     sourceFilter === f
-                      ? 'bg-indigo-500/20 text-indigo-200 border-indigo-400/35'
-                      : 'text-slate-400 border-transparent hover:text-slate-200'
+                      ? 'bg-white text-slate-900 shadow-xs font-semibold'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   {f === 'builtin' ? 'Built-in' : f}
@@ -688,22 +712,22 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
           </div>
 
           {/* Question List */}
-          <div className="max-h-[calc(100vh-24rem)] overflow-y-auto space-y-1.5 pr-1">
+          <div className="max-h-[calc(100vh-24rem)] overflow-y-auto space-y-1 pr-1">
             {filteredQuestions.map((q) => {
               const isSelected = !isNewMode && draft.id === q.id;
               return (
                 <div
                   key={q.id}
-                  className={`relative group rounded-xl pl-3 pr-2.5 py-2.5 border transition-all ${
+                  className={`relative group rounded-md pl-3 pr-2 py-2 border transition-colors ${
                     isSelected
-                      ? 'bg-gradient-to-r from-indigo-500/[0.16] via-indigo-500/[0.07] to-sky-500/[0.02] border-indigo-400/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
-                      : 'bg-[#04111f]/45 border-white/[0.05] hover:bg-white/[0.04] hover:border-white/[0.1]'
+                      ? 'bg-blue-50 border-blue-200'
+                      : 'bg-white border-transparent hover:bg-slate-50 hover:border-slate-200'
                   }`}
                 >
                   {isSelected && (
                     <span
                       aria-hidden="true"
-                      className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-gradient-to-b from-indigo-400 to-sky-400 shadow-[0_0_8px_rgba(99,102,241,0.8)]"
+                      className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-blue-700"
                     />
                   )}
 
@@ -715,31 +739,30 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                     >
                       <div
                         className={`text-xs font-semibold truncate ${
-                          isSelected ? 'text-white' : 'text-slate-200'
+                          isSelected ? 'text-blue-900' : 'text-slate-900'
                         }`}
                       >
                         {q.title}
                       </div>
-                      <div className="flex items-center gap-1.5 mt-1.5">
+                      <div className="flex items-center gap-1.5 mt-1">
                         <span
                           className={`w-1.5 h-1.5 rounded-full shrink-0 ${getDifficultyDot(
                             q.difficulty,
                           )}`}
                         />
-                        <span className="text-[10px] text-slate-400 shrink-0">
+                        <span className="text-[10px] text-slate-600 shrink-0">
                           {q.difficulty}
                         </span>
-                        <span className="text-slate-600">·</span>
-                        <span className="text-[10px] text-slate-400 truncate">
+                        <span className="text-slate-300">/</span>
+                        <span className="text-[10px] text-slate-500 truncate">
                           {q.category}
                         </span>
                         {q.isCustom ? (
-                          <span className="inline-flex items-center gap-0.5 text-[9px] font-semibold px-1.5 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-400/25 shrink-0">
-                            <Sparkles className="w-2.5 h-2.5" />
+                          <span className="inline-flex items-center text-[9px] font-semibold px-1.5 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 shrink-0">
                             Custom
                           </span>
                         ) : (
-                          <span className="text-[9px] font-medium px-1.5 py-0.5 rounded-md bg-white/[0.05] text-slate-400 border border-white/[0.06] shrink-0">
+                          <span className="text-[9px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
                             Built-in
                           </span>
                         )}
@@ -750,7 +773,7 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                       type="button"
                       onClick={() => handleDuplicate(q)}
                       title="Duplicate to Customize"
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-200 hover:bg-white/[0.08] border border-transparent hover:border-white/[0.1] transition-all shrink-0 cursor-pointer"
+                      className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-colors shrink-0 cursor-pointer"
                     >
                       <Copy className="w-3.5 h-3.5" />
                     </button>
@@ -759,7 +782,7 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
               );
             })}
             {filteredQuestions.length === 0 && (
-              <p className="text-xs text-slate-400 text-center py-8">
+              <p className="text-xs text-slate-500 text-center py-8">
                 No matching questions.
               </p>
             )}
@@ -767,21 +790,21 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
         </aside>
 
         {/* Right Form Editor */}
-        <section className="af-card rounded-2xl overflow-hidden">
+        <section className="af-card rounded-lg overflow-hidden">
           {/* Top Action Bar */}
-          <div className="bg-[#04111f]/85 border-b border-white/[0.08] px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="bg-slate-50 border-b border-slate-200 px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-lg sm:text-xl font-extrabold text-white tracking-tight truncate">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight truncate">
                   {isNewMode
                     ? 'New Custom Question'
                     : draft.title || 'Edit Question'}
                 </h1>
                 <span
-                  className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
+                  className={`text-[11px] font-semibold px-2 py-0.5 rounded border ${
                     isNewMode || draft.isCustom
-                      ? 'bg-indigo-500/15 text-indigo-200 border-indigo-400/30'
-                      : 'bg-white/[0.05] text-slate-300 border-white/[0.1]'
+                      ? 'bg-blue-50 text-blue-800 border-blue-200'
+                      : 'bg-slate-100 text-slate-700 border-slate-200'
                   }`}
                 >
                   {isNewMode
@@ -791,7 +814,7 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                       : 'Built-in Override'}
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-slate-600 mt-1">
                 Customize problem prompts, multi-language templates, reference
                 solutions, and executable JSON test cases.
               </p>
@@ -802,9 +825,9 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenInWorkspace(draft.id)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-100 bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] active:scale-[0.98] transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 transition-colors cursor-pointer"
                 >
-                  <ExternalLink className="w-3.5 h-3.5 text-sky-300" />
+                  <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
                   <span>Open in Workspace</span>
                 </button>
               )}
@@ -813,10 +836,10 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                 <button
                   type="button"
                   onClick={handleDelete}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border active:scale-[0.98] transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
                     confirmDelete
-                      ? 'bg-rose-600 text-white border-rose-400/50 shadow-[0_6px_16px_-6px_rgba(244,63,94,0.7)]'
-                      : 'bg-rose-500/10 text-rose-300 border-rose-500/30 hover:bg-rose-500/20'
+                      ? 'bg-rose-600 text-white border-rose-600 hover:bg-rose-700'
+                      : 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100'
                   }`}
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -828,7 +851,7 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                 type="button"
                 disabled={saving}
                 onClick={handleSave}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-b from-indigo-500 to-[#5661d6] hover:from-indigo-400 hover:to-[#626ee3] border border-indigo-300/25 shadow-[0_8px_22px_-6px_rgba(99,102,241,0.6),inset_0_1px_0_rgba(255,255,255,0.22)] disabled:opacity-60 active:scale-[0.98] transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-medium text-white bg-blue-700 hover:bg-blue-800 disabled:opacity-60 transition-colors cursor-pointer"
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>{saving ? 'Saving...' : 'Save Question'}</span>
@@ -839,26 +862,34 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
           {/* Feedback Banner */}
           {feedback && (
             <div
-              className={`px-5 sm:px-6 py-2.5 text-xs font-semibold flex items-center gap-2 border-b ${
+              className={`px-5 sm:px-6 py-2.5 text-xs font-medium flex items-center gap-2 border-b ${
                 feedback.type === 'success'
-                  ? 'bg-emerald-500/12 text-emerald-300 border-emerald-500/25'
-                  : 'bg-rose-500/12 text-rose-300 border-rose-500/25'
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  : 'bg-rose-50 text-rose-800 border-rose-200'
               }`}
             >
               {feedback.type === 'success' ? (
-                <Check className="w-4 h-4 shrink-0" />
+                <Check className="w-4 h-4 shrink-0 text-emerald-700" />
               ) : (
-                <AlertCircle className="w-4 h-4 shrink-0" />
+                <AlertCircle className="w-4 h-4 shrink-0 text-rose-700" />
               )}
               <span>{feedback.message}</span>
             </div>
           )}
 
           {/* Editor Sub-Tabs */}
-          <div className="flex items-center gap-1 px-5 sm:px-6 pt-2.5 border-b border-white/[0.08] bg-[#04111f]/50 overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-1 px-5 sm:px-6 pt-2 border-b border-slate-200 bg-white overflow-x-auto no-scrollbar">
             {[
-              { id: 'details' as StudioTab, label: 'Details & Prompt', icon: FileText },
-              { id: 'code' as StudioTab, label: 'Starter & Solution Code', icon: Code2 },
+              {
+                id: 'details' as StudioTab,
+                label: 'Details & Prompt',
+                icon: FileText,
+              },
+              {
+                id: 'code' as StudioTab,
+                label: 'Starter & Solution Code',
+                icon: Code2,
+              },
               {
                 id: 'tests' as StudioTab,
                 label: `Test Cases (${draft.testCases.length})`,
@@ -872,15 +903,15 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-all cursor-pointer whitespace-nowrap tabular-nums ${
+                  className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
                     active
-                      ? 'border-indigo-400 text-white'
-                      : 'border-transparent text-slate-400 hover:text-slate-200'
+                      ? 'border-blue-700 text-blue-700'
+                      : 'border-transparent text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   <Icon
                     className={`w-3.5 h-3.5 ${
-                      active ? 'text-indigo-300' : 'text-slate-500'
+                      active ? 'text-blue-700' : 'text-slate-400'
                     }`}
                   />
                   <span>{tab.label}</span>
@@ -890,21 +921,21 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
           </div>
 
           {/* Tab Body */}
-          <div className="p-5 sm:p-6 space-y-6">
+          <div className="p-5 sm:p-6 space-y-6 bg-white">
             {activeTab === 'details' && (
               <div className="space-y-6">
                 {/* Section 1: Metadata & Signature */}
                 <div className="space-y-4">
                   <div className="flex items-center gap-3">
-                    <h2 className="text-[11px] font-bold uppercase tracking-widest text-indigo-300/90">
+                    <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                       Identity & Signature
                     </h2>
-                    <div className="flex-1 h-px bg-white/[0.07]" />
+                    <div className="flex-1 h-px bg-slate-200" />
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <label className="block space-y-1.5">
-                      <span className="text-xs font-semibold text-slate-300">
+                      <span className="text-xs font-semibold text-slate-700">
                         Question Title *
                       </span>
                       <input
@@ -925,7 +956,7 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
 
                     <div className="grid grid-cols-2 gap-3">
                       <label className="block space-y-1.5">
-                        <span className="text-xs font-semibold text-slate-300">
+                        <span className="text-xs font-semibold text-slate-700">
                           Difficulty
                         </span>
                         <select
@@ -947,7 +978,7 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                       </label>
 
                       <label className="block space-y-1.5">
-                        <span className="text-xs font-semibold text-slate-300">
+                        <span className="text-xs font-semibold text-slate-700">
                           Category
                         </span>
                         <select
@@ -972,7 +1003,7 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <label className="block space-y-1.5">
-                      <span className="text-xs font-semibold text-slate-300">
+                      <span className="text-xs font-semibold text-slate-700">
                         Function Name *
                       </span>
                       <input
@@ -990,7 +1021,7 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                     </label>
 
                     <label className="block space-y-1.5">
-                      <span className="text-xs font-semibold text-slate-300">
+                      <span className="text-xs font-semibold text-slate-700">
                         Parameter Names (comma-separated)
                       </span>
                       <input
@@ -1008,7 +1039,7 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                     </label>
 
                     <label className="block space-y-1.5">
-                      <span className="text-xs font-semibold text-slate-300">
+                      <span className="text-xs font-semibold text-slate-700">
                         Output Comparison Mode
                       </span>
                       <select
@@ -1016,7 +1047,8 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                         onChange={(e) =>
                           setDraft((prev) => ({
                             ...prev,
-                            orderComparator: e.target.value as QuestionDraft['orderComparator'],
+                            orderComparator: e.target
+                              .value as QuestionDraft['orderComparator'],
                           }))
                         }
                         className={selectClass}
@@ -1034,29 +1066,32 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                 {/* Section 2: Prompt & Samples */}
                 <div className="space-y-4">
                   <div className="flex items-center gap-3">
-                    <h2 className="text-[11px] font-bold uppercase tracking-widest text-indigo-300/90">
+                    <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                       Prompt & Sample I/O
                     </h2>
-                    <div className="flex-1 h-px bg-white/[0.07]" />
+                    <div className="flex-1 h-px bg-slate-200" />
                   </div>
 
                   <label className="block space-y-1.5">
-                    <span className="text-xs font-semibold text-slate-300">
+                    <span className="text-xs font-semibold text-slate-700">
                       Problem Statement / Prompt
                     </span>
                     <textarea
                       rows={5}
                       value={draft.prompt}
                       onChange={(e) =>
-                        setDraft((prev) => ({ ...prev, prompt: e.target.value }))
+                        setDraft((prev) => ({
+                          ...prev,
+                          prompt: e.target.value,
+                        }))
                       }
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#04111f]/90 border border-white/[0.08] text-sm text-slate-100 leading-relaxed focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                      className="w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-sm text-slate-900 leading-relaxed focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 transition-colors"
                     />
                   </label>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <label className="block space-y-1.5">
-                      <span className="text-xs font-semibold text-slate-300">
+                      <span className="text-xs font-semibold text-slate-700">
                         Sample Input
                       </span>
                       <textarea
@@ -1068,12 +1103,12 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                             sampleInput: e.target.value,
                           }))
                         }
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#030e1a] border border-white/[0.08] text-xs font-mono text-slate-100 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                        className={codeTextareaClass}
                       />
                     </label>
 
                     <label className="block space-y-1.5">
-                      <span className="text-xs font-semibold text-slate-300">
+                      <span className="text-xs font-semibold text-slate-700">
                         Sample Output
                       </span>
                       <textarea
@@ -1085,7 +1120,7 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                             sampleOutput: e.target.value,
                           }))
                         }
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#030e1a] border border-white/[0.08] text-xs font-mono text-slate-100 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                        className={codeTextareaClass}
                       />
                     </label>
                   </div>
@@ -1094,15 +1129,15 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                 {/* Section 3: Optimal Complexity */}
                 <div className="space-y-4">
                   <div className="flex items-center gap-3">
-                    <h2 className="text-[11px] font-bold uppercase tracking-widest text-indigo-300/90">
+                    <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                       Optimal Complexity Targets
                     </h2>
-                    <div className="flex-1 h-px bg-white/[0.07]" />
+                    <div className="flex-1 h-px bg-slate-200" />
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <label className="block space-y-1.5">
-                      <span className="text-xs font-semibold text-slate-300">
+                      <span className="text-xs font-semibold text-slate-700">
                         Optimal Time Complexity
                       </span>
                       <input
@@ -1120,7 +1155,7 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                     </label>
 
                     <label className="block space-y-1.5">
-                      <span className="text-xs font-semibold text-slate-300">
+                      <span className="text-xs font-semibold text-slate-700">
                         Optimal Space Complexity
                       </span>
                       <input
@@ -1138,7 +1173,7 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                     </label>
 
                     <label className="block space-y-1.5">
-                      <span className="text-xs font-semibold text-slate-300">
+                      <span className="text-xs font-semibold text-slate-700">
                         Complexity Notes
                       </span>
                       <input
@@ -1160,22 +1195,22 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                 {/* Section 4: Constraints & Progressive Hints */}
                 <div className="space-y-4">
                   <div className="flex items-center gap-3">
-                    <h2 className="text-[11px] font-bold uppercase tracking-widest text-indigo-300/90">
+                    <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                       Constraints & Progressive Hints
                     </h2>
-                    <div className="flex-1 h-px bg-white/[0.07]" />
+                    <div className="flex-1 h-px bg-slate-200" />
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <div className="space-y-2.5 bg-[#04111f]/50 border border-white/[0.07] rounded-xl p-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2.5 bg-slate-50 border border-slate-200 rounded-lg p-4">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-slate-200">
+                        <span className="text-xs font-semibold text-slate-800">
                           Constraints
                         </span>
                         <button
                           type="button"
                           onClick={() => addListItem('constraints')}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold text-indigo-300 hover:text-white bg-indigo-500/12 hover:bg-indigo-500/20 border border-indigo-400/25 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-blue-700 bg-white hover:bg-blue-50 border border-blue-200 transition-colors cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>Add</span>
@@ -1188,16 +1223,20 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                               type="text"
                               value={c}
                               onChange={(e) =>
-                                updateListItem('constraints', idx, e.target.value)
+                                updateListItem(
+                                  'constraints',
+                                  idx,
+                                  e.target.value,
+                                )
                               }
                               placeholder={`Constraint ${idx + 1}`}
-                              className="flex-1 px-3 py-1.5 rounded-lg bg-[#04111f]/90 border border-white/[0.08] text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                              className="flex-1 px-2.5 py-1.5 rounded-md bg-white border border-slate-300 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 transition-colors"
                             />
                             <button
                               type="button"
                               onClick={() => removeListItem('constraints', idx)}
                               aria-label="Remove constraint"
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                              className="p-1.5 rounded text-slate-400 hover:text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -1206,15 +1245,15 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                       </div>
                     </div>
 
-                    <div className="space-y-2.5 bg-[#04111f]/50 border border-white/[0.07] rounded-xl p-4">
+                    <div className="space-y-2.5 bg-slate-50 border border-slate-200 rounded-lg p-4">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-slate-200">
+                        <span className="text-xs font-semibold text-slate-800">
                           Progressive Hints
                         </span>
                         <button
                           type="button"
                           onClick={() => addListItem('hints')}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold text-indigo-300 hover:text-white bg-indigo-500/12 hover:bg-indigo-500/20 border border-indigo-400/25 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-blue-700 bg-white hover:bg-blue-50 border border-blue-200 transition-colors cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>Add</span>
@@ -1230,13 +1269,13 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                                 updateListItem('hints', idx, e.target.value)
                               }
                               placeholder={`Hint ${idx + 1}`}
-                              className="flex-1 px-3 py-1.5 rounded-lg bg-[#04111f]/90 border border-white/[0.08] text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                              className="flex-1 px-2.5 py-1.5 rounded-md bg-white border border-slate-300 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 transition-colors"
                             />
                             <button
                               type="button"
                               onClick={() => removeListItem('hints', idx)}
                               aria-label="Remove hint"
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                              className="p-1.5 rounded text-slate-400 hover:text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -1253,7 +1292,7 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
               <div className="space-y-6">
                 {/* Language Switcher */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#04111f]/90 border border-white/[0.08]">
+                  <div className="inline-flex items-center gap-1 p-0.5 rounded-md bg-slate-100 border border-slate-200">
                     {(
                       [
                         { id: 'javascript', label: 'JavaScript' },
@@ -1265,10 +1304,10 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                         key={lang.id}
                         type="button"
                         onClick={() => setEditorLang(lang.id)}
-                        className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                        className={`px-3 py-1.5 rounded text-xs font-medium transition-colors cursor-pointer ${
                           editorLang === lang.id
-                            ? 'bg-indigo-500/20 text-indigo-200 border-indigo-400/35'
-                            : 'text-slate-400 border-transparent hover:text-slate-200'
+                            ? 'bg-white text-slate-900 shadow-xs font-semibold'
+                            : 'text-slate-600 hover:text-slate-900'
                         }`}
                       >
                         {lang.label}
@@ -1276,9 +1315,9 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                     ))}
                   </div>
 
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-slate-600">
                     Function signature must match{' '}
-                    <code className="px-1.5 py-0.5 rounded bg-[#04111f] border border-white/[0.08] text-indigo-300 font-mono">
+                    <code className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-blue-800 font-mono">
                       {draft.functionName || 'functionName'}
                     </code>
                   </span>
@@ -1287,10 +1326,10 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                 {/* Starter Code */}
                 <div className="space-y-3">
                   <div className="flex items-center gap-3">
-                    <h2 className="text-[11px] font-bold uppercase tracking-widest text-indigo-300/90">
+                    <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                       Starter Template ({editorLang})
                     </h2>
-                    <div className="flex-1 h-px bg-white/[0.07]" />
+                    <div className="flex-1 h-px bg-slate-200" />
                   </div>
                   <textarea
                     rows={8}
@@ -1304,15 +1343,15 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                 {/* Reference Solution Metadata & Code */}
                 <div className="space-y-4">
                   <div className="flex items-center gap-3">
-                    <h2 className="text-[11px] font-bold uppercase tracking-widest text-indigo-300/90">
+                    <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                       Reference Solution ({editorLang})
                     </h2>
-                    <div className="flex-1 h-px bg-white/[0.07]" />
+                    <div className="flex-1 h-px bg-slate-200" />
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                     <label className="block space-y-1.5">
-                      <span className="text-xs font-semibold text-slate-300">
+                      <span className="text-xs font-semibold text-slate-700">
                         Solution Approach Name
                       </span>
                       <input
@@ -1324,11 +1363,11 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                             solutionName: e.target.value,
                           }))
                         }
-                        className="w-full px-3.5 py-2 rounded-xl bg-[#04111f]/90 border border-white/[0.08] text-xs text-white focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                        className="w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 transition-colors"
                       />
                     </label>
                     <label className="block space-y-1.5">
-                      <span className="text-xs font-semibold text-slate-300">
+                      <span className="text-xs font-semibold text-slate-700">
                         Solution Time
                       </span>
                       <input
@@ -1340,11 +1379,11 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                             solutionTime: e.target.value,
                           }))
                         }
-                        className="w-full px-3.5 py-2 rounded-xl bg-[#04111f]/90 border border-white/[0.08] text-xs font-mono text-white focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                        className="w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-xs font-mono text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 transition-colors"
                       />
                     </label>
                     <label className="block space-y-1.5">
-                      <span className="text-xs font-semibold text-slate-300">
+                      <span className="text-xs font-semibold text-slate-700">
                         Solution Space
                       </span>
                       <input
@@ -1356,13 +1395,13 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                             solutionSpace: e.target.value,
                           }))
                         }
-                        className="w-full px-3.5 py-2 rounded-xl bg-[#04111f]/90 border border-white/[0.08] text-xs font-mono text-white focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                        className="w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-xs font-mono text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 transition-colors"
                       />
                     </label>
                   </div>
 
                   <label className="block space-y-1.5">
-                    <span className="text-xs font-semibold text-slate-300">
+                    <span className="text-xs font-semibold text-slate-700">
                       Solution Explanation
                     </span>
                     <textarea
@@ -1374,12 +1413,12 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                           solutionExplanation: e.target.value,
                         }))
                       }
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#04111f]/90 border border-white/[0.08] text-xs text-slate-100 leading-relaxed focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                      className="w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-xs text-slate-900 leading-relaxed focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 transition-colors"
                     />
                   </label>
 
                   <label className="block space-y-1.5">
-                    <span className="text-xs font-semibold text-slate-300">
+                    <span className="text-xs font-semibold text-slate-700">
                       Solution Implementation ({editorLang})
                     </span>
                     <textarea
@@ -1396,10 +1435,10 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
 
             {activeTab === 'tests' && (
               <div className="space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/[0.07]">
-                  <p className="text-xs text-slate-300">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
+                  <p className="text-xs text-slate-600">
                     Each test case input must be a JSON object whose keys match{' '}
-                    <code className="px-1.5 py-0.5 rounded bg-[#04111f] border border-white/[0.08] font-mono text-indigo-300">
+                    <code className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-blue-800">
                       {draft.parameterNamesText || 'parameterNames'}
                     </code>
                     .
@@ -1407,7 +1446,7 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                   <button
                     type="button"
                     onClick={addTestCase}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-b from-indigo-500 to-[#5661d6] hover:from-indigo-400 hover:to-[#626ee3] border border-indigo-300/25 shadow-[0_6px_18px_-6px_rgba(99,102,241,0.6),inset_0_1px_0_rgba(255,255,255,0.2)] active:scale-[0.98] transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-white bg-blue-700 hover:bg-blue-800 transition-colors cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Test Case</span>
@@ -1415,7 +1454,7 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                 </div>
 
                 {draft.testCases.length === 0 ? (
-                  <div className="bg-[#04111f]/60 border border-dashed border-white/[0.12] rounded-2xl p-10 text-center text-xs text-slate-400">
+                  <div className="bg-slate-50 border border-dashed border-slate-300 rounded-lg p-10 text-center text-xs text-slate-600">
                     No test cases yet. Click &ldquo;Add Test Case&rdquo; to add
                     executable tests.
                   </div>
@@ -1427,11 +1466,11 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                       return (
                         <div
                           key={tc.id}
-                          className="bg-[#04111f]/70 border border-white/[0.08] rounded-2xl p-4 space-y-3.5"
+                          className="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-3.5"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-3">
                             <div className="flex items-center gap-2.5 flex-1 min-w-[200px]">
-                              <span className="w-6 h-6 rounded-md bg-indigo-500/12 border border-indigo-400/25 text-[11px] font-mono font-bold text-indigo-300 tabular-nums flex items-center justify-center shrink-0">
+                              <span className="w-6 h-6 rounded bg-blue-50 border border-blue-200 text-[11px] font-mono font-semibold text-blue-800 tabular-nums flex items-center justify-center shrink-0">
                                 {idx + 1}
                               </span>
                               <input
@@ -1441,12 +1480,12 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                                   updateTestCase(idx, { name: e.target.value })
                                 }
                                 placeholder={`Test Case ${idx + 1}`}
-                                className="flex-1 px-3 py-1.5 rounded-lg bg-[#030e1a] border border-white/[0.08] text-xs font-semibold text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                                className="flex-1 px-2.5 py-1.5 rounded-md bg-white border border-slate-300 text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 transition-colors"
                               />
                             </div>
 
                             <div className="flex items-center gap-3">
-                              <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+                              <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
                                 <input
                                   type="checkbox"
                                   checked={tc.isHidden}
@@ -1455,7 +1494,7 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                                       isHidden: e.target.checked,
                                     })
                                   }
-                                  className="rounded border-white/20 accent-indigo-500"
+                                  className="rounded border-slate-300 accent-blue-700"
                                 />
                                 <span>Hidden Test</span>
                               </label>
@@ -1463,7 +1502,7 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                               <button
                                 type="button"
                                 onClick={() => removeTestCase(idx)}
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                                className="p-1.5 rounded text-slate-400 hover:text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
                                 aria-label="Remove test case"
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -1474,11 +1513,11 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                             <div className="space-y-1.5">
                               <div className="flex items-center justify-between">
-                                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                                   Input (JSON Object)
                                 </span>
                                 {!inCheck.ok && (
-                                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rose-50 text-rose-800 border border-rose-200">
                                     Invalid JSON
                                   </span>
                                 )}
@@ -1492,21 +1531,21 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                                     inputJson: e.target.value,
                                   })
                                 }
-                                className={`w-full px-3 py-2.5 rounded-xl bg-[#030e1a] border text-xs font-mono text-slate-100 focus:outline-none focus:ring-2 transition-all ${
+                                className={`w-full px-3 py-2 rounded-md bg-white border text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 transition-colors ${
                                   inCheck.ok
-                                    ? 'border-white/[0.08] focus:border-indigo-400/60 focus:ring-indigo-500/20'
-                                    : 'border-rose-500/60 focus:border-rose-400 focus:ring-rose-500/20'
+                                    ? 'border-slate-300 focus:border-blue-600 focus:ring-blue-600/15'
+                                    : 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15'
                                 }`}
                               />
                             </div>
 
                             <div className="space-y-1.5">
                               <div className="flex items-center justify-between">
-                                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                                   Expected Output (JSON)
                                 </span>
                                 {!expCheck.ok && (
-                                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rose-50 text-rose-800 border border-rose-200">
                                     Invalid JSON
                                   </span>
                                 )}
@@ -1520,10 +1559,10 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                                     expectedJson: e.target.value,
                                   })
                                 }
-                                className={`w-full px-3 py-2.5 rounded-xl bg-[#030e1a] border text-xs font-mono text-slate-100 focus:outline-none focus:ring-2 transition-all ${
+                                className={`w-full px-3 py-2 rounded-md bg-white border text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 transition-colors ${
                                   expCheck.ok
-                                    ? 'border-white/[0.08] focus:border-indigo-400/60 focus:ring-indigo-500/20'
-                                    : 'border-rose-500/60 focus:border-rose-400 focus:ring-rose-500/20'
+                                    ? 'border-slate-300 focus:border-blue-600 focus:ring-blue-600/15'
+                                    : 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15'
                                 }`}
                               />
                             </div>

@@ -11,7 +11,8 @@ import {
   Copy,
   Check,
   Code2,
-  Sparkles,
+  Gauge,
+  ListChecks,
   Trash2,
   Video,
   ExternalLink,
@@ -35,10 +36,10 @@ export interface PromptPaneProps {
 type PromptTab = 'prompt' | 'scratchpad' | 'solutions' | 'walkthrough';
 
 const DIFFICULTY_STYLES: Record<Difficulty, string> = {
-  Easy: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-  Medium: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
-  Hard: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
-  'Very Hard': 'bg-violet-500/15 text-violet-300 border-violet-500/30',
+  Easy: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  Medium: 'bg-blue-50 text-blue-800 border-blue-200',
+  Hard: 'bg-amber-50 text-amber-800 border-amber-200',
+  'Very Hard': 'bg-rose-50 text-rose-800 border-rose-200',
 };
 
 const LANGUAGE_LABELS: Record<LanguageId, string> = {
@@ -66,7 +67,7 @@ function parseInlineFormatting(text: string): React.ReactNode[] {
       return (
         <code
           key={idx}
-          className="px-1.5 py-0.5 mx-0.5 rounded-md bg-[#04111f] border border-white/[0.08] text-sky-300 font-mono text-[0.84em]"
+          className="px-1.5 py-0.5 mx-0.5 rounded bg-slate-100 border border-slate-200 text-slate-800 font-mono text-[0.84em]"
         >
           {token.slice(1, -1)}
         </code>
@@ -74,7 +75,7 @@ function parseInlineFormatting(text: string): React.ReactNode[] {
     }
     if (token.startsWith('**') && token.endsWith('**') && token.length >= 4) {
       return (
-        <strong key={idx} className="font-semibold text-white">
+        <strong key={idx} className="font-semibold text-slate-900">
           {token.slice(2, -2)}
         </strong>
       );
@@ -211,9 +212,9 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
   ];
 
   return (
-    <div className="flex flex-col h-full bg-[#08192b] text-slate-100 overflow-hidden select-text">
+    <div className="flex flex-col h-full bg-white text-slate-900 overflow-hidden select-text">
       {/* Pane Tab Bar */}
-      <div className="flex items-center justify-between bg-[#061526] border-b border-white/[0.08] px-2.5 py-1.5 shrink-0">
+      <div className="flex items-center justify-between bg-slate-50 border-b border-slate-200 px-2.5 py-1.5 shrink-0">
         <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
@@ -222,19 +223,16 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
+                className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   isActive
-                    ? 'bg-indigo-500/15 text-white border border-indigo-400/35 shadow-[0_0_14px_rgba(99,102,241,0.2)]'
-                    : 'border border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
+                    ? 'bg-white text-slate-900 border border-slate-200 shadow-xs font-semibold'
+                    : 'border border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                 }`}
               >
-                <span className={isActive ? 'text-indigo-400' : 'text-slate-500'}>
+                <span className={isActive ? 'text-blue-700' : 'text-slate-400'}>
                   {tab.icon}
                 </span>
                 <span>{tab.label}</span>
-                {isActive && (
-                  <span className="absolute inset-x-2.5 -bottom-[7px] h-[2px] rounded-full bg-gradient-to-r from-indigo-400 to-sky-400 shadow-[0_0_8px_rgba(99,102,241,0.8)]" />
-                )}
               </button>
             );
           })}
@@ -255,31 +253,31 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
                 >
                   {question.difficulty}
                 </span>
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#04111f] text-slate-300 border border-white/[0.08]">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">
                   {question.category}
                 </span>
                 {progress.status === 'completed' ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 shadow-[0_0_12px_rgba(16,185,129,0.12)]">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">
                     <CheckCircle2 className="w-3 h-3" />
                     Completed
                   </span>
                 ) : progress.status === 'in_progress' ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-400/30">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200">
                     <Clock className="w-3 h-3" />
                     In Progress
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/[0.04] text-slate-400 border border-white/[0.08]">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-50 text-slate-600 border border-slate-200">
                     <Circle className="w-2.5 h-2.5" />
                     Unsolved
                   </span>
                 )}
               </div>
-              <h1 className="text-xl font-bold text-white tracking-tight">{question.title}</h1>
+              <h1 className="text-xl font-bold text-slate-900 tracking-tight">{question.title}</h1>
             </div>
 
             {/* Problem Statement */}
-            <div className="space-y-3.5 text-[13.5px] leading-[1.7] text-slate-300">
+            <div className="space-y-3.5 text-[13.5px] leading-[1.7] text-slate-700">
               {question.prompt.split(/\n\n+/).map((paragraph, idx) => (
                 <p key={idx} className="whitespace-pre-line">
                   {parseInlineFormatting(paragraph.trim())}
@@ -289,21 +287,21 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
 
             {/* Sample Input & Output */}
             <div className="grid grid-cols-1 gap-3.5">
-              <div className="rounded-xl bg-[#04111f] border border-white/[0.08] overflow-hidden shadow-inner">
-                <div className="flex items-center justify-between px-3.5 py-2 bg-[#0a1d32]/75 border-b border-white/[0.06]">
-                  <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-300">
-                    <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
+              <div className="rounded-lg bg-slate-50 border border-slate-200 overflow-hidden">
+                <div className="flex items-center justify-between px-3.5 py-2 bg-slate-100/70 border-b border-slate-200">
+                  <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+                    <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
                     Sample Input
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCopyText(question.sampleInput, 'input')}
-                    className="flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
+                    className="flex items-center gap-1 px-2 py-0.5 rounded text-[11px] text-slate-500 hover:text-slate-900 hover:bg-white transition-colors cursor-pointer"
                   >
                     {copiedSample === 'input' ? (
                       <>
-                        <Check className="w-3 h-3 text-emerald-400" />
-                        <span className="text-emerald-400">Copied</span>
+                        <Check className="w-3 h-3 text-emerald-600" />
+                        <span className="text-emerald-700">Copied</span>
                       </>
                     ) : (
                       <>
@@ -313,26 +311,26 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
                     )}
                   </button>
                 </div>
-                <pre className="p-3.5 text-xs font-mono text-sky-100 overflow-x-auto leading-relaxed">
+                <pre className="p-3.5 text-xs font-mono text-slate-800 overflow-x-auto leading-relaxed">
                   {question.sampleInput}
                 </pre>
               </div>
 
-              <div className="rounded-xl bg-[#04111f] border border-white/[0.08] overflow-hidden shadow-inner">
-                <div className="flex items-center justify-between px-3.5 py-2 bg-[#0a1d32]/75 border-b border-white/[0.06]">
-                  <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-300">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <div className="rounded-lg bg-slate-50 border border-slate-200 overflow-hidden">
+                <div className="flex items-center justify-between px-3.5 py-2 bg-slate-100/70 border-b border-slate-200">
+                  <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
                     Sample Output
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCopyText(question.sampleOutput, 'output')}
-                    className="flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
+                    className="flex items-center gap-1 px-2 py-0.5 rounded text-[11px] text-slate-500 hover:text-slate-900 hover:bg-white transition-colors cursor-pointer"
                   >
                     {copiedSample === 'output' ? (
                       <>
-                        <Check className="w-3 h-3 text-emerald-400" />
-                        <span className="text-emerald-400">Copied</span>
+                        <Check className="w-3 h-3 text-emerald-600" />
+                        <span className="text-emerald-700">Copied</span>
                       </>
                     ) : (
                       <>
@@ -342,7 +340,7 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
                     )}
                   </button>
                 </div>
-                <pre className="p-3.5 text-xs font-mono text-emerald-200 overflow-x-auto leading-relaxed">
+                <pre className="p-3.5 text-xs font-mono text-slate-800 overflow-x-auto leading-relaxed">
                   {question.sampleOutput}
                 </pre>
               </div>
@@ -351,10 +349,10 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
             {/* Constraints */}
             {question.constraints.length > 0 && (
               <div>
-                <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">
                   Constraints
                 </h2>
-                <ul className="space-y-1.5 text-xs text-slate-300 list-disc list-inside bg-[#04111f]/75 border border-white/[0.08] rounded-xl p-4">
+                <ul className="space-y-1.5 text-xs text-slate-700 list-disc list-inside bg-slate-50 border border-slate-200 rounded-lg p-4">
                   {question.constraints.map((c, idx) => (
                     <li key={idx} className="leading-relaxed">
                       {parseInlineFormatting(c)}
@@ -365,15 +363,15 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
             )}
 
             {/* Optimal Space & Time Complexity Accordion */}
-            <div className="rounded-xl border border-white/[0.08] hover:border-indigo-400/30 bg-[#0a1d32]/75 overflow-hidden transition-colors">
+            <div className="rounded-lg border border-slate-200 hover:border-slate-300 bg-white overflow-hidden transition-colors">
               <button
                 type="button"
                 onClick={() => setShowComplexity((prev) => !prev)}
-                className="w-full flex items-center justify-between px-4 py-3 text-left text-xs font-semibold text-slate-100 hover:bg-white/[0.03] transition-colors cursor-pointer"
+                className="w-full flex items-center justify-between px-4 py-3 text-left text-xs font-semibold text-slate-900 hover:bg-slate-50 transition-colors cursor-pointer"
               >
                 <span className="flex items-center gap-2.5">
-                  <span className="flex items-center justify-center w-6 h-6 rounded-lg bg-indigo-500/15 border border-indigo-400/25 text-indigo-400">
-                    <Sparkles className="w-3.5 h-3.5" />
+                  <span className="flex items-center justify-center w-6 h-6 rounded-md bg-blue-50 border border-blue-200 text-blue-700">
+                    <Gauge className="w-3.5 h-3.5" />
                   </span>
                   <span>Optimal Space &amp; Time Complexity</span>
                 </span>
@@ -384,19 +382,19 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
                 )}
               </button>
               {showComplexity && (
-                <div className="px-4 pb-4 pt-2 border-t border-white/[0.06] bg-[#04111f]/50 space-y-2.5 text-xs">
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#04111f] border border-white/[0.08] text-sky-300 font-mono">
-                      <span className="text-slate-400 font-sans text-[11px]">Time:</span>
+                <div className="px-4 pb-4 pt-2.5 border-t border-slate-200 bg-slate-50 space-y-2.5 text-xs">
+                  <div className="flex flex-wrap gap-2 pt-0.5">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-slate-200 text-blue-800 font-mono">
+                      <span className="text-slate-500 font-sans text-[11px]">Time:</span>
                       {question.optimalComplexity.time}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#04111f] border border-white/[0.08] text-violet-300 font-mono">
-                      <span className="text-slate-400 font-sans text-[11px]">Space:</span>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-800 font-mono">
+                      <span className="text-slate-500 font-sans text-[11px]">Space:</span>
                       {question.optimalComplexity.space}
                     </span>
                   </div>
                   {question.optimalComplexity.notes && (
-                    <p className="text-slate-300 leading-relaxed pt-0.5">
+                    <p className="text-slate-700 leading-relaxed pt-0.5">
                       {parseInlineFormatting(question.optimalComplexity.notes)}
                     </p>
                   )}
@@ -407,7 +405,7 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
             {/* Progressive Hints */}
             {question.hints.length > 0 && (
               <div className="space-y-2.5">
-                <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                   Progressive Hints
                 </h2>
                 <div className="space-y-2">
@@ -416,18 +414,18 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
                     return (
                       <div
                         key={idx}
-                        className="rounded-xl border border-white/[0.08] hover:border-amber-400/30 bg-[#0a1d32]/70 overflow-hidden transition-colors"
+                        className="rounded-lg border border-slate-200 hover:border-slate-300 bg-white overflow-hidden transition-colors"
                       >
                         <button
                           type="button"
                           onClick={() => toggleHint(idx)}
-                          className="w-full flex items-center justify-between px-4 py-2.5 text-left text-xs font-semibold text-slate-200 hover:bg-white/[0.03] transition-colors cursor-pointer"
+                          className="w-full flex items-center justify-between px-4 py-2.5 text-left text-xs font-semibold text-slate-900 hover:bg-slate-50 transition-colors cursor-pointer"
                         >
                           <span className="flex items-center gap-2.5">
-                            <span className="flex items-center justify-center w-6 h-6 rounded-lg bg-amber-500/15 border border-amber-400/25 text-amber-300 font-mono text-[11px] tabular-nums">
+                            <span className="flex items-center justify-center w-6 h-6 rounded-md bg-amber-50 border border-amber-200 text-amber-800 font-mono text-[11px] tabular-nums">
                               {idx + 1}
                             </span>
-                            <Lightbulb className="w-3.5 h-3.5 text-amber-400" />
+                            <Lightbulb className="w-3.5 h-3.5 text-amber-600" />
                             <span>Hint {idx + 1}</span>
                           </span>
                           {isOpen ? (
@@ -437,7 +435,7 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
                           )}
                         </button>
                         {isOpen && (
-                          <div className="px-4 pb-3.5 pt-2.5 border-t border-white/[0.06] bg-[#04111f]/50 text-xs leading-relaxed text-slate-300">
+                          <div className="px-4 pb-3.5 pt-2.5 border-t border-slate-200 bg-slate-50 text-xs leading-relaxed text-slate-700">
                             {parseInlineFormatting(hint)}
                           </div>
                         )}
@@ -454,15 +452,15 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
           <div className="flex flex-col h-full gap-3.5">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-semibold text-white">Personal Scratchpad</h2>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <h2 className="text-sm font-semibold text-slate-900">Personal Scratchpad</h2>
+                <p className="text-xs text-slate-600 mt-0.5">
                   Jot down edge cases, recurrence relations, or dry-run traces for{' '}
-                  <span className="text-slate-200">{question.title}</span>.
+                  <span className="text-slate-900 font-medium">{question.title}</span>.
                 </p>
               </div>
               <div className="flex items-center gap-2">
                 {scratchpadSavedAt && (
-                  <span className="text-[11px] font-mono tabular-nums text-emerald-400/90">
+                  <span className="text-[11px] font-mono tabular-nums text-emerald-700">
                     Saved {scratchpadSavedAt}
                   </span>
                 )}
@@ -470,7 +468,7 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
                   <button
                     type="button"
                     onClick={() => handleScratchpadChange('')}
-                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs text-slate-400 hover:text-rose-300 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/25 transition-all cursor-pointer"
+                    className="flex items-center gap-1 px-2.5 py-1 rounded-md text-xs text-slate-600 hover:text-rose-700 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer"
                     title="Clear scratchpad"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -484,7 +482,7 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
               value={progress.scratchpad}
               onChange={(e) => handleScratchpadChange(e.target.value)}
               placeholder={`// Notes for ${question.title}\n// - Edge cases:\n// - Approach ideas:\n// - Time / Space complexity:`}
-              className="flex-1 w-full min-h-[260px] resize-none rounded-xl bg-[#04111f] border border-white/[0.08] p-4 font-mono text-xs leading-relaxed text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+              className="flex-1 w-full min-h-[260px] resize-none rounded-lg bg-slate-50 border border-slate-200 p-4 font-mono text-xs leading-relaxed text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 transition-colors"
               spellCheck={false}
             />
           </div>
@@ -493,7 +491,7 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
         {activeTab === 'solutions' && (
           <div className="space-y-5">
             {question.solutions.length === 0 ? (
-              <div className="text-sm text-slate-400 py-8 text-center">
+              <div className="text-sm text-slate-500 py-8 text-center">
                 No reference solutions available for this question yet.
               </div>
             ) : (
@@ -507,10 +505,10 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
                         key={sol.name + idx}
                         type="button"
                         onClick={() => setSelectedApproachIdx(idx)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer ${
+                        className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
                           active
-                            ? 'bg-indigo-500/20 text-white border-indigo-400/45 shadow-[0_0_14px_rgba(99,102,241,0.22)]'
-                            : 'bg-[#04111f] text-slate-300 border-white/[0.08] hover:border-white/[0.18] hover:text-white'
+                            ? 'bg-blue-50 text-blue-800 border-blue-300 font-semibold'
+                            : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:text-slate-900'
                         }`}
                       >
                         Solution {idx + 1}: {sol.name}
@@ -523,18 +521,18 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
                   <div className="space-y-4">
                     {/* Complexity Badges */}
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#04111f] border border-white/[0.08] text-xs font-mono text-sky-300">
-                        <span className="text-slate-400 font-sans">Time:</span>
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-50 border border-slate-200 text-xs font-mono text-blue-800">
+                        <span className="text-slate-500 font-sans">Time:</span>
                         {currentApproach.timeComplexity}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#04111f] border border-white/[0.08] text-xs font-mono text-violet-300">
-                        <span className="text-slate-400 font-sans">Space:</span>
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-50 border border-slate-200 text-xs font-mono text-slate-800">
+                        <span className="text-slate-500 font-sans">Space:</span>
                         {currentApproach.spaceComplexity}
                       </span>
                     </div>
 
                     {/* Explanation */}
-                    <div className="rounded-xl bg-[#0a1d32]/75 border border-white/[0.08] p-4 text-xs leading-relaxed text-slate-200 space-y-2.5">
+                    <div className="rounded-lg bg-slate-50 border border-slate-200 p-4 text-xs leading-relaxed text-slate-700 space-y-2.5">
                       {currentApproach.explanation.split(/\n\n+/).map((p, i) => (
                         <p key={i} className="whitespace-pre-line">
                           {parseInlineFormatting(p.trim())}
@@ -543,8 +541,8 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
                     </div>
 
                     {/* Code Viewer */}
-                    <div className="rounded-xl bg-[#051322] border border-white/[0.08] overflow-hidden shadow-inner">
-                      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#0a1d32]/80 border-b border-white/[0.06]">
+                    <div className="rounded-lg bg-white border border-slate-200 overflow-hidden">
+                      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-slate-50 border-b border-slate-200">
                         <div className="flex items-center gap-1 flex-wrap">
                           {ALL_LANGUAGES.filter((l) => Boolean(currentApproach.code[l])).map(
                             (lang) => (
@@ -552,10 +550,10 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
                                 key={lang}
                                 type="button"
                                 onClick={() => setSolutionLang(lang)}
-                                className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all cursor-pointer ${
+                                className={`px-2.5 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer ${
                                   solutionLang === lang
-                                    ? 'bg-indigo-500/20 text-indigo-200 border border-indigo-400/35'
-                                    : 'border border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
+                                    ? 'bg-blue-50 text-blue-800 border border-blue-200 font-semibold'
+                                    : 'border border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                                 }`}
                               >
                                 {LANGUAGE_LABELS[lang]}
@@ -569,12 +567,12 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
                             type="button"
                             disabled={!currentSolutionCode}
                             onClick={() => handleCopyText(currentSolutionCode, 'solution')}
-                            className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#04111f] text-slate-200 border border-white/[0.08] hover:border-white/[0.16] hover:text-white disabled:opacity-40 transition-all cursor-pointer"
+                            className="flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium bg-white text-slate-700 border border-slate-200 hover:border-slate-300 hover:text-slate-900 disabled:opacity-40 transition-colors cursor-pointer"
                           >
                             {copiedSolution ? (
                               <>
-                                <Check className="w-3.5 h-3.5 text-emerald-400" />
-                                <span className="text-emerald-400">Copied</span>
+                                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                                <span className="text-emerald-700">Copied</span>
                               </>
                             ) : (
                               <>
@@ -588,7 +586,7 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
                             type="button"
                             disabled={!currentSolutionCode}
                             onClick={() => onLoadSolution(solutionLang, currentSolutionCode)}
-                            className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-gradient-to-r from-indigo-500 to-sky-500 hover:from-indigo-400 hover:to-sky-400 text-white shadow-[0_0_12px_rgba(99,102,241,0.3)] disabled:opacity-40 transition-all cursor-pointer"
+                            className="flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-blue-700 hover:bg-blue-800 active:bg-blue-900 text-white disabled:opacity-40 transition-colors cursor-pointer"
                           >
                             <Code2 className="w-3.5 h-3.5" />
                             <span>Load into Editor</span>
@@ -597,11 +595,11 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
                       </div>
 
                       {currentSolutionCode ? (
-                        <pre className="p-4 text-xs font-mono text-slate-100 overflow-x-auto leading-relaxed">
+                        <pre className="p-4 text-xs font-mono text-slate-800 bg-slate-50/40 overflow-x-auto leading-relaxed">
                           <code>{currentSolutionCode}</code>
                         </pre>
                       ) : (
-                        <div className="p-6 text-xs text-slate-400 text-center">
+                        <div className="p-6 text-xs text-slate-500 text-center">
                           No solution snippet available for {LANGUAGE_LABELS[solutionLang]}.
                         </div>
                       )}
@@ -616,10 +614,10 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
         {activeTab === 'walkthrough' && (
           <div className="space-y-6 max-w-3xl">
             {/* Optional Custom Video Embed */}
-            <div className="rounded-xl bg-[#0a1d32]/75 border border-white/[0.08] overflow-hidden">
-              <div className="px-4 py-3 border-b border-white/[0.06] flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                  <span className="flex items-center justify-center w-6 h-6 rounded-lg bg-indigo-500/15 border border-indigo-400/25 text-indigo-400">
+            <div className="rounded-lg bg-white border border-slate-200 overflow-hidden">
+              <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div className="flex items-center gap-2 text-xs font-semibold text-slate-900">
+                  <span className="flex items-center justify-center w-6 h-6 rounded-md bg-blue-50 border border-blue-200 text-blue-700">
                     <Video className="w-3.5 h-3.5" />
                   </span>
                   <span>Video Explanation</span>
@@ -629,7 +627,7 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
                     href={embedInfo.src}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center gap-1 text-[11px] text-sky-400 hover:text-sky-300 hover:underline"
+                    className="flex items-center gap-1 text-[11px] font-medium text-blue-700 hover:text-blue-800 hover:underline"
                   >
                     Open Video <ExternalLink className="w-3 h-3" />
                   </a>
@@ -638,7 +636,7 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
 
               <div className="p-4 space-y-3">
                 {embedInfo?.type === 'iframe' && (
-                  <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-black border border-white/[0.08]">
+                  <div className="relative w-full aspect-video rounded-md overflow-hidden bg-slate-900 border border-slate-200">
                     <iframe
                       src={embedInfo.src}
                       title={`${question.title} Walkthrough Video`}
@@ -652,11 +650,11 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
                   <video
                     src={embedInfo.src}
                     controls
-                    className="w-full rounded-lg bg-black border border-white/[0.08] max-h-64"
+                    className="w-full rounded-md bg-slate-900 border border-slate-200 max-h-64"
                   />
                 )}
                 {!embedInfo && (
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-600">
                     Attach your own YouTube, Vimeo, or MP4 walkthrough video URL below to study
                     alongside the written guide.
                   </p>
@@ -668,11 +666,11 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
                     value={videoInput}
                     onChange={(e) => setVideoInput(e.target.value)}
                     placeholder="https://www.youtube.com/watch?v=... or MP4 URL"
-                    className="flex-1 px-3 py-1.5 rounded-lg bg-[#04111f] border border-white/[0.08] text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-400/60 focus:ring-1 focus:ring-indigo-500/30"
+                    className="flex-1 px-3 py-1.5 rounded-md bg-white border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600/20"
                   />
                   <button
                     type="submit"
-                    className="px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-500 hover:bg-indigo-400 text-white shadow-sm shadow-indigo-500/25 transition-colors cursor-pointer"
+                    className="px-3 py-1.5 rounded-md text-xs font-medium bg-blue-700 hover:bg-blue-800 text-white transition-colors cursor-pointer"
                   >
                     {customVideoUrl ? 'Update' : 'Attach'}
                   </button>
@@ -688,7 +686,7 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
                           // ignore
                         }
                       }}
-                      className="px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-rose-300 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-md text-xs text-slate-600 hover:text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
                     >
                       Remove
                     </button>
@@ -698,20 +696,20 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
             </div>
 
             {/* Part 1: Conceptual Overview */}
-            <section className="rounded-xl bg-[#0a1d32]/65 border border-white/[0.08] p-4 space-y-3.5">
+            <section className="rounded-lg bg-white border border-slate-200 p-4 space-y-3.5">
               <div className="flex items-center gap-2.5">
-                <span className="px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-400/30 text-[10px] font-semibold uppercase tracking-wider">
+                <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200 text-[10px] font-semibold uppercase tracking-wider">
                   Part 1
                 </span>
-                <h2 className="text-sm font-bold text-white tracking-tight">Conceptual Overview</h2>
+                <h2 className="text-sm font-bold text-slate-900 tracking-tight">Conceptual Overview</h2>
               </div>
               <ol className="space-y-2.5">
                 {question.walkthrough.conceptualOverview.map((step, idx) => (
                   <li
                     key={idx}
-                    className="flex gap-3 p-3.5 rounded-xl bg-[#04111f]/75 border border-white/[0.06] hover:border-indigo-400/25 transition-colors text-xs leading-relaxed text-slate-200"
+                    className="flex gap-3 p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs leading-relaxed text-slate-700"
                   >
-                    <span className="flex items-center justify-center w-5 h-5 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 font-mono text-[11px] font-bold tabular-nums shrink-0 mt-0.5">
+                    <span className="flex items-center justify-center w-5 h-5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 font-mono text-[11px] font-bold tabular-nums shrink-0 mt-0.5">
                       {idx + 1}
                     </span>
                     <span>{parseInlineFormatting(step)}</span>
@@ -721,20 +719,20 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
             </section>
 
             {/* Part 2: Code Walkthrough */}
-            <section className="rounded-xl bg-[#0a1d32]/65 border border-white/[0.08] p-4 space-y-3.5">
+            <section className="rounded-lg bg-white border border-slate-200 p-4 space-y-3.5">
               <div className="flex items-center gap-2.5">
-                <span className="px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30 text-[10px] font-semibold uppercase tracking-wider">
+                <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-semibold uppercase tracking-wider">
                   Part 2
                 </span>
-                <h2 className="text-sm font-bold text-white tracking-tight">Code Walkthrough</h2>
+                <h2 className="text-sm font-bold text-slate-900 tracking-tight">Code Walkthrough</h2>
               </div>
               <ol className="space-y-2.5">
                 {question.walkthrough.codeWalkthrough.map((step, idx) => (
                   <li
                     key={idx}
-                    className="flex gap-3 p-3.5 rounded-xl bg-[#04111f]/75 border border-white/[0.06] hover:border-sky-400/25 transition-colors text-xs leading-relaxed text-slate-200"
+                    className="flex gap-3 p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs leading-relaxed text-slate-700"
                   >
-                    <span className="flex items-center justify-center w-5 h-5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 font-mono text-[11px] font-bold tabular-nums shrink-0 mt-0.5">
+                    <span className="flex items-center justify-center w-5 h-5 rounded-full bg-white border border-slate-300 text-slate-700 font-mono text-[11px] font-bold tabular-nums shrink-0 mt-0.5">
                       {idx + 1}
                     </span>
                     <span>{parseInlineFormatting(step)}</span>
@@ -745,12 +743,12 @@ export const PromptPane: React.FC<PromptPaneProps> = ({
 
             {/* Key Takeaways */}
             {question.walkthrough.keyTakeaways.length > 0 && (
-              <section className="rounded-xl bg-emerald-500/[0.08] border border-emerald-400/25 shadow-[0_0_24px_rgba(16,185,129,0.08)] p-4 space-y-2.5">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5" />
+              <section className="rounded-lg bg-emerald-50/70 border border-emerald-200 p-4 space-y-2.5">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
+                  <ListChecks className="w-3.5 h-3.5 text-emerald-700" />
                   Key Takeaways
                 </h3>
-                <ul className="space-y-1.5 text-xs text-emerald-100/90 list-disc list-inside leading-relaxed">
+                <ul className="space-y-1.5 text-xs text-emerald-950/90 list-disc list-inside leading-relaxed">
                   {question.walkthrough.keyTakeaways.map((item, idx) => (
                     <li key={idx}>{parseInlineFormatting(item)}</li>
                   ))}

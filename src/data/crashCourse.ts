@@ -20,7 +20,7 @@ export const CRASH_COURSE_LESSONS: CrashCourseLesson[] = [
         body: 'From fastest to slowest growth: O(1) constant, O(log n) logarithmic (halving search space each step), O(n) linear, O(n log n) linearithmic (comparison sorting), O(n^2) quadratic (nested loops over the same array), O(2^n) exponential (subsets/recursion without memoization), and O(n!) factorial (permutations).',
         code: {
           language: 'typescript',
-          snippet: `// O(1) — constant access\nconst first = arr[0];\n\n// O(log n) — halving the range each step\nfunction binarySearch(nums: number[], target: number): number {\n  let l = 0, r = nums.length - 1;\n  while (l <= r) {\n    const m = l + ((r - l) >> 1);\n    if (nums[m] === target) return m;\n    if (nums[m] < target) l = m + 1;\n    else r = m - 1;\n  }\n  return -1;\n}`,
+          snippet: `// O(1), constant access\nconst first = arr[0];\n\n// O(log n), halving the range each step\nfunction binarySearch(nums: number[], target: number): number {\n  let l = 0, r = nums.length - 1;\n  while (l <= r) {\n    const m = l + ((r - l) >> 1);\n    if (nums[m] === target) return m;\n    if (nums[m] < target) l = m + 1;\n    else r = m - 1;\n  }\n  return -1;\n}`,
         },
       },
       {
@@ -58,7 +58,7 @@ export const CRASH_COURSE_LESSONS: CrashCourseLesson[] = [
       },
       {
         heading: 'Contiguous Blocks vs. Pointers',
-        body: 'Contiguous data structures (like static arrays) store elements back-to-back, so element i lives at `baseAddress + i * elementSize`—giving instant O(1) random access and superb CPU cache locality. Pointer-based structures (linked lists, trees, graphs) scatter nodes across heap memory and store memory addresses (references) to connect them, trading cache locality for O(1) structural rewiring.',
+        body: 'Contiguous data structures (like static arrays) store elements back-to-back, so element i lives at `baseAddress + i * elementSize`, giving instant O(1) random access and superb CPU cache locality. Pointer-based structures (linked lists, trees, graphs) scatter nodes across heap memory and store memory addresses (references) to connect them, trading cache locality for O(1) structural rewiring.',
         code: {
           language: 'typescript',
           snippet: `// Contiguous typed buffer: 4 bytes per 32-bit integer\nconst buffer = new Int32Array([10, 20, 30, 40]);\n// Element at index 2 is at byte offset 2 * 4 = 8\nconst third = buffer[2]; // 30 in O(1)`,
@@ -66,7 +66,7 @@ export const CRASH_COURSE_LESSONS: CrashCourseLesson[] = [
       },
       {
         heading: 'Why Cache Locality Matters in Practice',
-        body: 'Modern CPUs fetch memory in 64-byte cache lines. Scanning a contiguous array sequentially hits L1/L2 cache almost every step, whereas chasing pointers across a linked list can trigger costly cache misses—even though both traversals are theoretically O(n).',
+        body: 'Modern CPUs fetch memory in 64-byte cache lines. Scanning a contiguous array sequentially hits L1/L2 cache almost every step, whereas chasing pointers across a linked list can trigger costly cache misses, even though both traversals are theoretically O(n).',
       },
     ],
     complexityTable: [
@@ -77,7 +77,7 @@ export const CRASH_COURSE_LESSONS: CrashCourseLesson[] = [
     keyTakeaways: [
       'O(1) array indexing works via simple arithmetic: baseAddress + index * elementSize.',
       'Pointers enable dynamic, non-contiguous structures like linked lists, trees, and graphs.',
-      'Strings in JS/Python/Java are immutable, so repeated concatenation in a loop copies memory O(n^2) times—use an array buffer and join once.',
+      'Strings in JS/Python/Java are immutable, so repeated concatenation in a loop copies memory O(n^2) times, use an array buffer and join once.',
     ],
   },
 
@@ -97,7 +97,7 @@ export const CRASH_COURSE_LESSONS: CrashCourseLesson[] = [
       },
       {
         heading: 'Amortized O(1) Append',
-        body: 'Even though an occasional resize costs O(n), resizes happen exponentially less often (at sizes 1, 2, 4, 8, ..., n). The sum of all copy operations up to size n is `1 + 2 + 4 + ... + n < 2n`, averaging less than 2 writes per append—hence amortized O(1). By contrast, inserting or deleting at index 0 shifts every remaining element and costs O(n).',
+        body: 'Even though an occasional resize costs O(n), resizes happen exponentially less often (at sizes 1, 2, 4, 8, ..., n). The sum of all copy operations up to size n is `1 + 2 + 4 + ... + n < 2n`, averaging less than 2 writes per append, hence amortized O(1). By contrast, inserting or deleting at index 0 shifts every remaining element and costs O(n).',
         code: {
           language: 'typescript',
           snippet: `// Classic two-pointer in-place reversal: O(n) time, O(1) space\nfunction reverseInPlace<T>(arr: T[]): T[] {\n  let left = 0, right = arr.length - 1;\n  while (left < right) {\n    [arr[left], arr[right]] = [arr[right], arr[left]];\n    left++;\n    right--;\n  }\n  return arr;\n}`,
@@ -207,7 +207,7 @@ export const CRASH_COURSE_LESSONS: CrashCourseLesson[] = [
     sections: [
       {
         heading: 'Stacks (LIFO) & Monotonic Stacks',
-        body: 'A stack supports O(1) `push`, `pop`, and `peek` at the top—trivially backed by a dynamic array. Beyond matching delimiters and undo stacks, a **monotonic stack** maintains elements in strictly increasing or decreasing order to solve "Next Greater Element" and "Largest Rectangle in Histogram" in O(n) time.',
+        body: 'A stack supports O(1) `push`, `pop`, and `peek` at the top, trivially backed by a dynamic array. Beyond matching delimiters and undo stacks, a **monotonic stack** maintains elements in strictly increasing or decreasing order to solve "Next Greater Element" and "Largest Rectangle in Histogram" in O(n) time.',
       },
       {
         heading: 'Queues (FIFO) & Avoiding O(n) shift()',
@@ -242,7 +242,7 @@ export const CRASH_COURSE_LESSONS: CrashCourseLesson[] = [
     sections: [
       {
         heading: 'DFS Traversals vs. Level-Order BFS',
-        body: 'Depth-First Search has three canonical orders on binary trees: Pre-order (`node, left, right` — good for copying/serializing), In-order (`left, node, right` — yields sorted order on a BST!), and Post-order (`left, right, node` — ideal for bottom-up tree DP like height or max path sum). Breadth-First Search visits level by level using a queue.',
+        body: 'Depth-First Search has three canonical orders on binary trees: Pre-order (`node, left, right`, good for copying/serializing), In-order (`left, node, right`, yields sorted order on a BST!), and Post-order (`left, right, node`, ideal for bottom-up tree DP like height or max path sum). Breadth-First Search visits level by level using a queue.',
       },
       {
         heading: 'The BST Property & Balance',
@@ -260,7 +260,7 @@ export const CRASH_COURSE_LESSONS: CrashCourseLesson[] = [
     ],
     keyTakeaways: [
       'In-order traversal of any valid BST visits all values in non-decreasing sorted order.',
-      'To validate a BST, propagate `(min, max)` bounds downward—checking only direct children is a classic bug.',
+      'To validate a BST, propagate `(min, max)` bounds downward, checking only direct children is a classic bug.',
       'Post-order DFS computes child subproblems before combining them at the parent.',
     ],
   },
@@ -277,7 +277,7 @@ export const CRASH_COURSE_LESSONS: CrashCourseLesson[] = [
     sections: [
       {
         heading: 'Adjacency List vs. Adjacency Matrix',
-        body: 'An adjacency list maps each vertex to a list of its neighbors using O(V + E) space—ideal for sparse real-world graphs. An adjacency matrix uses an V x V grid taking O(V^2) space, giving O(1) edge existence checks but wasting memory on sparse graphs.',
+        body: 'An adjacency list maps each vertex to a list of its neighbors using O(V + E) space, ideal for sparse real-world graphs. An adjacency matrix uses an V x V grid taking O(V^2) space, giving O(1) edge existence checks but wasting memory on sparse graphs.',
       },
       {
         heading: 'BFS vs. DFS',
@@ -345,7 +345,7 @@ export const CRASH_COURSE_LESSONS: CrashCourseLesson[] = [
     durationLabel: '12 min read',
     category: 'Strings & Trees',
     summary:
-      'A Trie stores strings character by character along tree edges so words with shared prefixes share the same path—enabling O(L) lookup and prefix matching independent of dictionary size.',
+      'A Trie stores strings character by character along tree edges so words with shared prefixes share the same path, enabling O(L) lookup and prefix matching independent of dictionary size.',
     sections: [
       {
         heading: 'Structure of a Trie Node',

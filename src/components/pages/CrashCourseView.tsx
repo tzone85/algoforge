@@ -19,15 +19,15 @@ export interface CrashCourseViewProps {
 function getComplexityBadgeClass(value: string): string {
   const lower = value.toLowerCase();
   if (lower.includes('o(1)')) {
-    return 'bg-emerald-500/12 text-emerald-300 border-emerald-500/30';
+    return 'bg-emerald-50 text-emerald-800 border-emerald-200';
   }
   if (lower.includes('log')) {
-    return 'bg-sky-500/12 text-sky-300 border-sky-500/30';
+    return 'bg-blue-50 text-blue-800 border-blue-200';
   }
   if (lower.includes('n²') || lower.includes('n^2') || lower.includes('2^n')) {
-    return 'bg-rose-500/12 text-rose-300 border-rose-500/30';
+    return 'bg-rose-50 text-rose-800 border-rose-200';
   }
-  return 'bg-amber-500/12 text-amber-300 border-amber-500/30';
+  return 'bg-amber-50 text-amber-800 border-amber-200';
 }
 
 export const CrashCourseView: React.FC<CrashCourseViewProps> = ({
@@ -75,7 +75,7 @@ export const CrashCourseView: React.FC<CrashCourseViewProps> = ({
   if (!activeLesson) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16">
-        <div className="af-card rounded-2xl p-12 text-center text-slate-400">
+        <div className="af-card rounded-lg p-12 text-center text-slate-600">
           No crash course lessons available yet.
         </div>
       </div>
@@ -83,20 +83,20 @@ export const CrashCourseView: React.FC<CrashCourseViewProps> = ({
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="grid grid-cols-1 lg:grid-cols-[316px_1fr] gap-6 items-start">
-        {/* Left Sticky Frosted Sidebar */}
-        <aside className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6.5rem)] overflow-y-auto af-card backdrop-blur-xl rounded-2xl p-3.5">
-          <div className="flex items-center justify-between gap-2 px-2 pb-3.5 mb-2.5 border-b border-white/[0.08]">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-7 h-7 rounded-lg bg-indigo-500/15 border border-indigo-400/25 flex items-center justify-center shrink-0">
-                <BookOpen className="w-3.5 h-3.5 text-indigo-300" />
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7">
+      <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-6 items-start">
+        {/* Left Sticky Curriculum Sidebar */}
+        <aside className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6.5rem)] overflow-y-auto af-card rounded-lg p-3.5">
+          <div className="flex items-center justify-between gap-2 px-2 pb-3 mb-2.5 border-b border-slate-200">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-7 h-7 rounded-md bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0">
+                <BookOpen className="w-3.5 h-3.5 text-blue-700" />
               </div>
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-100 truncate">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-900 truncate">
                 DS Crash Course
               </h2>
             </div>
-            <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[#04111f]/90 border border-white/[0.08] text-slate-300 tabular-nums shrink-0">
+            <span className="px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-slate-100 border border-slate-200 text-slate-700 tabular-nums shrink-0">
               {sortedLessons.length}
             </span>
           </div>
@@ -109,24 +109,24 @@ export const CrashCourseView: React.FC<CrashCourseViewProps> = ({
                   key={lesson.id}
                   type="button"
                   onClick={() => handleSelectLesson(lesson.id)}
-                  className={`relative w-full text-left pl-3.5 pr-3 py-2.5 rounded-xl transition-all flex items-start gap-3 cursor-pointer border ${
+                  className={`relative w-full text-left pl-3 pr-2.5 py-2.5 rounded-md transition-colors flex items-start gap-2.5 cursor-pointer border ${
                     isActive
-                      ? 'bg-gradient-to-r from-indigo-500/[0.18] via-indigo-500/[0.08] to-sky-500/[0.03] border-indigo-400/35 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
-                      : 'bg-transparent border-transparent text-slate-300 hover:bg-white/[0.04] hover:border-white/[0.06] hover:text-white'
+                      ? 'bg-blue-50 border-blue-200 text-slate-900'
+                      : 'bg-transparent border-transparent text-slate-700 hover:bg-slate-50 hover:text-slate-900'
                   }`}
                 >
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-gradient-to-b from-indigo-400 via-indigo-300 to-sky-400 shadow-[0_0_10px_rgba(99,102,241,0.85)]"
+                      className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-blue-700"
                     />
                   )}
 
                   <span
-                    className={`w-6 h-6 rounded-lg text-[11px] font-mono font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+                    className={`w-6 h-6 rounded text-[11px] font-mono font-semibold tabular-nums flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
                       isActive
-                        ? 'bg-gradient-to-b from-indigo-500 to-[#5661d6] text-white shadow-[0_4px_12px_-2px_rgba(99,102,241,0.65)]'
-                        : 'bg-[#04111f]/90 text-slate-400 border border-white/[0.08]'
+                        ? 'bg-blue-700 text-white'
+                        : 'bg-slate-100 text-slate-600 border border-slate-200'
                     }`}
                   >
                     {String(lesson.order).padStart(2, '0')}
@@ -135,17 +135,17 @@ export const CrashCourseView: React.FC<CrashCourseViewProps> = ({
                   <div className="min-w-0 flex-1">
                     <div
                       className={`text-[13px] font-semibold leading-snug line-clamp-2 ${
-                        isActive ? 'text-white' : 'text-slate-200'
+                        isActive ? 'text-blue-900' : 'text-slate-800'
                       }`}
                     >
                       {lesson.title}
                     </div>
                     <div className="flex items-center gap-2 mt-1.5">
-                      <span className="text-[11px] text-slate-400 truncate">
+                      <span className="text-[11px] text-slate-500 truncate">
                         {lesson.category}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-[10px] font-mono tabular-nums px-1.5 py-0.5 rounded-md bg-[#04111f]/80 text-slate-300 border border-white/[0.07] shrink-0">
-                        <Clock className="w-2.5 h-2.5 text-indigo-300" />
+                      <span className="inline-flex items-center gap-1 text-[10px] font-mono tabular-nums px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
+                        <Clock className="w-2.5 h-2.5 text-slate-500" />
                         {lesson.durationLabel}
                       </span>
                     </div>
@@ -157,59 +157,54 @@ export const CrashCourseView: React.FC<CrashCourseViewProps> = ({
         </aside>
 
         {/* Main Lesson Reader */}
-        <article className="space-y-6 min-w-0">
-          {/* Editorial Lesson Header */}
-          <header className="relative overflow-hidden rounded-3xl af-card af-grid-bg p-6 sm:p-8">
-            <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-indigo-500/15 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-sky-500/10 blur-3xl" />
-
-            <div className="relative">
-              <div className="flex flex-wrap items-center gap-2 mb-4">
-                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-mono font-bold tabular-nums bg-indigo-500/15 text-indigo-200 border border-indigo-400/30">
-                  Lesson {String(activeLesson.order).padStart(2, '0')} /{' '}
-                  {String(sortedLessons.length).padStart(2, '0')}
-                </span>
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/12 text-sky-300 border border-sky-400/25">
-                  {activeLesson.category}
-                </span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono tabular-nums bg-[#04111f]/85 text-slate-300 border border-white/[0.08]">
-                  <Clock className="w-3.5 h-3.5 text-indigo-300" />
-                  {activeLesson.durationLabel}
-                </span>
-              </div>
-
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                {activeLesson.title}
-              </h1>
-              <p className="text-base font-semibold bg-gradient-to-r from-indigo-300 via-sky-300 to-indigo-200 bg-clip-text text-transparent mt-1.5">
-                {activeLesson.subtitle}
-              </p>
-              <p className="text-sm sm:text-[15px] text-slate-300/95 leading-relaxed mt-5 pt-5 border-t border-white/[0.08]">
-                {activeLesson.summary}
-              </p>
+        <article className="space-y-5 min-w-0">
+          {/* Lesson Header */}
+          <header className="af-card rounded-lg p-6 sm:p-7">
+            <div className="flex flex-wrap items-center gap-2 mb-3.5">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-mono font-semibold tabular-nums bg-blue-50 text-blue-800 border border-blue-200">
+                Lesson {String(activeLesson.order).padStart(2, '0')} /{' '}
+                {String(sortedLessons.length).padStart(2, '0')}
+              </span>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                {activeLesson.category}
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-xs font-mono tabular-nums bg-slate-50 text-slate-600 border border-slate-200">
+                <Clock className="w-3.5 h-3.5 text-slate-500" />
+                {activeLesson.durationLabel}
+              </span>
             </div>
+
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              {activeLesson.title}
+            </h1>
+            <p className="text-base font-medium text-blue-700 mt-1.5">
+              {activeLesson.subtitle}
+            </p>
+            <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed mt-4 pt-4 border-t border-slate-200">
+              {activeLesson.summary}
+            </p>
           </header>
 
           {/* Lesson Sections */}
-          <div className="space-y-5">
+          <div className="space-y-4">
             {activeLesson.sections.map((section, idx) => {
               const codeKey = `${activeLesson.id}-sec-${idx}`;
               const isCopied = copiedKey === codeKey;
               return (
                 <section
                   key={codeKey}
-                  className="af-card rounded-2xl p-6 sm:p-7 space-y-4"
+                  className="af-card rounded-lg p-6 space-y-4"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="w-6 h-6 rounded-md bg-indigo-500/12 border border-indigo-400/25 text-[11px] font-mono font-bold text-indigo-300 tabular-nums flex items-center justify-center shrink-0">
+                    <span className="w-6 h-6 rounded bg-blue-50 border border-blue-200 text-[11px] font-mono font-semibold text-blue-800 tabular-nums flex items-center justify-center shrink-0">
                       {idx + 1}
                     </span>
-                    <h2 className="text-lg font-bold text-white tracking-tight">
+                    <h2 className="text-lg font-semibold text-slate-900 tracking-tight">
                       {section.heading}
                     </h2>
                   </div>
 
-                  <div className="space-y-3 text-sm sm:text-[15px] text-slate-200/95 leading-relaxed">
+                  <div className="space-y-3 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
                     {section.body.split('\n\n').map((paragraph, pIdx) => (
                       <p key={pIdx} className="whitespace-pre-line">
                         {paragraph}
@@ -218,45 +213,37 @@ export const CrashCourseView: React.FC<CrashCourseViewProps> = ({
                   </div>
 
                   {section.code && (
-                    <div className="rounded-xl overflow-hidden bg-[#030e1a] border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_12px_28px_-12px_rgba(0,0,0,0.6)] mt-4">
-                      <div className="flex items-center justify-between px-4 py-2.5 bg-[#04111f] border-b border-white/[0.08]">
-                        <div className="flex items-center gap-3">
-                          <div className="flex items-center gap-1.5" aria-hidden="true">
-                            <span className="w-2.5 h-2.5 rounded-full bg-rose-400/75" />
-                            <span className="w-2.5 h-2.5 rounded-full bg-amber-400/75" />
-                            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/75" />
-                          </div>
-                          <span className="h-3.5 w-px bg-white/[0.08]" aria-hidden="true" />
-                          <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-300">
-                            <Code2 className="w-3.5 h-3.5 text-indigo-300" />
-                            {section.code.language}
-                          </span>
-                        </div>
+                    <div className="rounded-lg overflow-hidden bg-slate-50 border border-slate-200 mt-4">
+                      <div className="flex items-center justify-between px-4 py-2 bg-slate-100/80 border-b border-slate-200">
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-700">
+                          <Code2 className="w-3.5 h-3.5 text-slate-500" />
+                          {section.code.language}
+                        </span>
                         <button
                           type="button"
                           onClick={() =>
                             handleCopyCode(codeKey, section.code!.snippet)
                           }
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium border transition-colors cursor-pointer ${
                             isCopied
-                              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
-                              : 'text-slate-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.09] border-white/[0.08]'
+                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                              : 'bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 border-slate-300'
                           }`}
                         >
                           {isCopied ? (
                             <>
-                              <Check className="w-3.5 h-3.5 text-emerald-400" />
+                              <Check className="w-3.5 h-3.5 text-emerald-700" />
                               <span>Copied</span>
                             </>
                           ) : (
                             <>
-                              <Copy className="w-3.5 h-3.5" />
+                              <Copy className="w-3.5 h-3.5 text-slate-500" />
                               <span>Copy</span>
                             </>
                           )}
                         </button>
                       </div>
-                      <pre className="p-4 sm:p-5 overflow-x-auto text-xs sm:text-[13px] font-mono text-slate-100 leading-relaxed">
+                      <pre className="p-4 overflow-x-auto text-xs sm:text-[13px] font-mono text-slate-800 leading-relaxed bg-slate-50">
                         <code>{section.code.snippet}</code>
                       </pre>
                     </div>
@@ -266,56 +253,58 @@ export const CrashCourseView: React.FC<CrashCourseViewProps> = ({
             })}
           </div>
 
-          {/* Crisp Big-O Complexity Table */}
+          {/* Big-O Complexity Table */}
           {activeLesson.complexityTable &&
             activeLesson.complexityTable.length > 0 && (
-              <section className="af-card rounded-2xl p-6 sm:p-7 space-y-4">
+              <section className="af-card rounded-lg p-6 space-y-4">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-indigo-500/15 border border-indigo-400/25 flex items-center justify-center shrink-0">
-                      <Table2 className="w-4 h-4 text-indigo-300" />
+                    <div className="w-8 h-8 rounded-md bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0">
+                      <Table2 className="w-4 h-4 text-blue-700" />
                     </div>
-                    <div>
-                      <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
-                        Big-O Time Complexity Cheat Sheet
-                      </h2>
-                    </div>
+                    <h2 className="text-base sm:text-lg font-semibold text-slate-900 tracking-tight">
+                      Big-O Time Complexity Reference
+                    </h2>
                   </div>
-                  <span className="hidden sm:inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-mono text-slate-400 bg-[#04111f]/85 border border-white/[0.08] tabular-nums">
+                  <span className="hidden sm:inline-flex px-2.5 py-0.5 rounded text-xs font-mono text-slate-600 bg-slate-100 border border-slate-200 tabular-nums">
                     {activeLesson.complexityTable.length} operations
                   </span>
                 </div>
 
-                <div className="overflow-x-auto rounded-xl bg-[#04111f]/85 border border-white/[0.08]">
+                <div className="overflow-x-auto rounded-md border border-slate-200">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="bg-[#030e1a] text-[11px] uppercase tracking-wider text-slate-400 border-b border-white/[0.08]">
-                        <th className="py-3 px-4 font-semibold">Operation</th>
-                        <th className="py-3 px-4 font-semibold">Average Case</th>
-                        <th className="py-3 px-4 font-semibold">Worst Case</th>
+                      <tr className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                        <th className="py-2.5 px-4 font-semibold">Operation</th>
+                        <th className="py-2.5 px-4 font-semibold">
+                          Average Case
+                        </th>
+                        <th className="py-2.5 px-4 font-semibold">
+                          Worst Case
+                        </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.06] text-sm">
+                    <tbody className="divide-y divide-slate-200 text-sm bg-white">
                       {activeLesson.complexityTable.map((row, idx) => (
                         <tr
                           key={idx}
-                          className="hover:bg-white/[0.03] transition-colors"
+                          className="hover:bg-slate-50 transition-colors"
                         >
-                          <td className="py-3.5 px-4 font-medium text-slate-100">
+                          <td className="py-3 px-4 font-medium text-slate-900">
                             {row.operation}
                           </td>
-                          <td className="py-3.5 px-4">
+                          <td className="py-3 px-4">
                             <span
-                              className={`inline-block font-mono text-xs font-semibold tabular-nums px-2.5 py-0.5 rounded-md border ${getComplexityBadgeClass(
+                              className={`inline-block font-mono text-xs font-semibold tabular-nums px-2 py-0.5 rounded border ${getComplexityBadgeClass(
                                 row.average,
                               )}`}
                             >
                               {row.average}
                             </span>
                           </td>
-                          <td className="py-3.5 px-4">
+                          <td className="py-3 px-4">
                             <span
-                              className={`inline-block font-mono text-xs font-semibold tabular-nums px-2.5 py-0.5 rounded-md border ${getComplexityBadgeClass(
+                              className={`inline-block font-mono text-xs font-semibold tabular-nums px-2 py-0.5 rounded border ${getComplexityBadgeClass(
                                 row.worst,
                               )}`}
                             >
@@ -330,28 +319,24 @@ export const CrashCourseView: React.FC<CrashCourseViewProps> = ({
               </section>
             )}
 
-          {/* Elevated Key Takeaways Callout */}
+          {/* Key Takeaways Callout */}
           {activeLesson.keyTakeaways.length > 0 && (
-            <section className="relative overflow-hidden rounded-2xl p-6 sm:p-7 space-y-4 border border-indigo-400/30 bg-gradient-to-br from-indigo-500/[0.14] via-[#0a1d32]/90 to-sky-500/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_14px_34px_-12px_rgba(99,102,241,0.28)]">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-indigo-400 via-sky-400 to-emerald-400"
-              />
+            <section className="rounded-lg p-6 space-y-3.5 bg-blue-50/70 border border-blue-200 border-l-4 border-l-blue-700">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-indigo-500/20 border border-indigo-400/35 flex items-center justify-center shrink-0 shadow-[0_0_14px_rgba(99,102,241,0.35)]">
-                  <Lightbulb className="w-4 h-4 text-indigo-200" />
+                <div className="w-7 h-7 rounded-md bg-white border border-blue-200 flex items-center justify-center shrink-0">
+                  <Lightbulb className="w-4 h-4 text-blue-700" />
                 </div>
-                <h2 className="text-base font-bold text-white tracking-tight">
+                <h2 className="text-base font-semibold text-slate-900 tracking-tight">
                   Key Takeaways
                 </h2>
               </div>
-              <ul className="space-y-2.5">
+              <ul className="space-y-2">
                 {activeLesson.keyTakeaways.map((point, idx) => (
                   <li
                     key={idx}
-                    className="flex items-start gap-3 text-sm text-slate-200 leading-relaxed"
+                    className="flex items-start gap-2.5 text-sm text-slate-700 leading-relaxed"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-gradient-to-r from-indigo-400 to-sky-400 shadow-[0_0_8px_rgba(129,140,248,0.8)] mt-2 shrink-0" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-blue-700 mt-2 shrink-0" />
                     <span>{point}</span>
                   </li>
                 ))}
@@ -365,14 +350,14 @@ export const CrashCourseView: React.FC<CrashCourseViewProps> = ({
               <button
                 type="button"
                 onClick={() => handleSelectLesson(prevLesson.id)}
-                className="group flex items-center gap-3 px-4 py-3.5 rounded-2xl af-card af-card-hover text-left cursor-pointer"
+                className="group flex items-center gap-3 px-4 py-3 rounded-lg af-card af-card-hover text-left cursor-pointer"
               >
-                <ArrowLeft className="w-4 h-4 text-indigo-300 group-hover:-translate-x-0.5 transition-transform shrink-0" />
+                <ArrowLeft className="w-4 h-4 text-slate-500 group-hover:text-slate-900 transition-colors shrink-0" />
                 <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     Previous Lesson
                   </div>
-                  <div className="text-sm font-semibold text-white mt-0.5">
+                  <div className="text-sm font-semibold text-slate-900 mt-0.5">
                     {prevLesson.title}
                   </div>
                 </div>
@@ -385,17 +370,17 @@ export const CrashCourseView: React.FC<CrashCourseViewProps> = ({
               <button
                 type="button"
                 onClick={() => handleSelectLesson(nextLesson.id)}
-                className="group flex items-center justify-end gap-3 px-5 py-3.5 rounded-2xl bg-gradient-to-b from-indigo-500 to-[#5661d6] hover:from-indigo-400 hover:to-[#626ee3] border border-indigo-300/25 shadow-[0_8px_22px_-6px_rgba(99,102,241,0.6),inset_0_1px_0_rgba(255,255,255,0.22)] active:scale-[0.98] transition-all text-right cursor-pointer"
+                className="group flex items-center justify-end gap-3 px-5 py-3 rounded-lg bg-blue-700 hover:bg-blue-800 text-white transition-colors text-right cursor-pointer"
               >
                 <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-indigo-100/80">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-blue-100">
                     Next Lesson
                   </div>
                   <div className="text-sm font-semibold text-white mt-0.5">
                     {nextLesson.title}
                   </div>
                 </div>
-                <ArrowRight className="w-4 h-4 text-white group-hover:translate-x-0.5 transition-transform shrink-0" />
+                <ArrowRight className="w-4 h-4 text-white shrink-0" />
               </button>
             ) : (
               <div />
