@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-primary: #02203c;
+    --bg-deep: #001528;
+    --bg-panel: #15314b;
+    --bg-elevated: #1c3d5c;
+    --accent: #626ee3;
+    --accent-hover: #7480f0;
+    --border-subtle: rgba(148, 163, 184, 0.16);
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-primary);
+    color: #f1f5f9;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+}
+
+/* Custom sleek dark scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #001528;
+}
+::-webkit-scrollbar-thumb {
+  background: #244563;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #335c82;
+}
+
+/* CodeMirror height fit */
+.cm-editor {
+  height: 100%;
+  background-color: #001528 !important;
+}
+.cm-gutters {
+  background-color: #011a31 !important;
+  border-right: 1px solid rgba(148, 163, 184, 0.12) !important;
+}
