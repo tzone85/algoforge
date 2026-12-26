@@ -126,21 +126,21 @@ export const TestsPane: React.FC<TestsPaneProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#15314b] text-slate-100 overflow-hidden">
+    <div className="flex flex-col h-full bg-[#08192b] text-slate-100 overflow-hidden">
       {/* Header Bar */}
-      <div className="flex items-center justify-between px-3 py-2 bg-[#001528] border-b border-slate-700/50 shrink-0">
+      <div className="flex items-center justify-between px-3 py-2 bg-[#061526] border-b border-white/[0.08] shrink-0">
         <div className="flex items-center gap-2">
-          <FlaskConical className="w-3.5 h-3.5 text-[#626ee3]" />
+          <FlaskConical className="w-3.5 h-3.5 text-indigo-400" />
           <span className="text-xs font-semibold text-white">Test Cases</span>
-          <span className="px-1.5 py-0.5 rounded bg-[#15314b] text-[10px] font-mono text-slate-300">
+          <span className="px-1.5 py-0.5 rounded-md bg-white/[0.05] border border-white/[0.08] text-[10px] font-mono tabular-nums text-slate-300">
             {allTests.length}
           </span>
           {results && (
             <span
-              className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+              className={`px-2 py-0.5 rounded-full text-[10px] font-semibold tabular-nums border ${
                 passedCount === results.length
-                  ? 'bg-emerald-500/15 text-emerald-300'
-                  : 'bg-rose-500/15 text-rose-300'
+                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30 shadow-[0_0_12px_rgba(16,185,129,0.14)]'
+                  : 'bg-rose-500/15 text-rose-300 border-rose-400/30 shadow-[0_0_12px_rgba(244,63,94,0.14)]'
               }`}
             >
               {passedCount}/{results.length} Passed
@@ -151,7 +151,7 @@ export const TestsPane: React.FC<TestsPaneProps> = ({
         <button
           type="button"
           onClick={() => setShowAddForm((prev) => !prev)}
-          className="flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium bg-[#15314b] hover:bg-[#1c3d5c] text-sky-200 border border-slate-600/50 transition-colors cursor-pointer"
+          className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#0a1d32] hover:bg-[#0e253d] text-sky-300 border border-white/[0.08] hover:border-indigo-400/35 transition-all cursor-pointer"
         >
           {showAddForm ? (
             <>
@@ -171,7 +171,7 @@ export const TestsPane: React.FC<TestsPaneProps> = ({
       {showAddForm && (
         <form
           onSubmit={handleCreateCustomTest}
-          className="p-3 bg-[#02203c] border-b border-slate-700/60 space-y-2.5 shrink-0 overflow-y-auto max-h-64"
+          className="p-3.5 bg-[#061526] border-b border-white/[0.08] space-y-2.5 shrink-0 overflow-y-auto max-h-64"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-white">New Custom Test Case</span>
@@ -181,7 +181,7 @@ export const TestsPane: React.FC<TestsPaneProps> = ({
           </div>
 
           {formError && (
-            <div className="flex items-start gap-1.5 p-2 rounded bg-rose-500/15 border border-rose-500/30 text-[11px] text-rose-200">
+            <div className="flex items-start gap-1.5 p-2.5 rounded-lg bg-rose-500/15 border border-rose-400/30 text-[11px] text-rose-200">
               <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-rose-400" />
               <span>{formError}</span>
             </div>
@@ -194,11 +194,11 @@ export const TestsPane: React.FC<TestsPaneProps> = ({
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder="e.g. Edge Case: Empty Array"
-              className="w-full px-2.5 py-1.5 rounded bg-[#001528] border border-slate-700 text-xs text-slate-100 focus:outline-none focus:border-[#626ee3]"
+              className="w-full px-2.5 py-1.5 rounded-lg bg-[#04111f] border border-white/[0.08] text-xs text-slate-100 focus:outline-none focus:border-indigo-400/60 focus:ring-1 focus:ring-indigo-500/30"
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label className="block text-[11px] text-slate-400 mb-1">
                 Input JSON Object
@@ -207,7 +207,7 @@ export const TestsPane: React.FC<TestsPaneProps> = ({
                 rows={3}
                 value={newInputJson}
                 onChange={(e) => setNewInputJson(e.target.value)}
-                className="w-full px-2.5 py-1.5 rounded bg-[#001528] border border-slate-700 font-mono text-[11px] text-sky-100 focus:outline-none focus:border-[#626ee3]"
+                className="w-full px-2.5 py-1.5 rounded-lg bg-[#04111f] border border-white/[0.08] font-mono text-[11px] text-sky-100 focus:outline-none focus:border-indigo-400/60 focus:ring-1 focus:ring-indigo-500/30"
                 spellCheck={false}
               />
             </div>
@@ -219,7 +219,7 @@ export const TestsPane: React.FC<TestsPaneProps> = ({
                 rows={3}
                 value={newExpectedJson}
                 onChange={(e) => setNewExpectedJson(e.target.value)}
-                className="w-full px-2.5 py-1.5 rounded bg-[#001528] border border-slate-700 font-mono text-[11px] text-emerald-200 focus:outline-none focus:border-[#626ee3]"
+                className="w-full px-2.5 py-1.5 rounded-lg bg-[#04111f] border border-white/[0.08] font-mono text-[11px] text-emerald-200 focus:outline-none focus:border-indigo-400/60 focus:ring-1 focus:ring-indigo-500/30"
                 spellCheck={false}
               />
             </div>
@@ -229,13 +229,13 @@ export const TestsPane: React.FC<TestsPaneProps> = ({
             <button
               type="button"
               onClick={() => setShowAddForm(false)}
-              className="px-2.5 py-1 rounded text-xs text-slate-400 hover:text-white cursor-pointer"
+              className="px-2.5 py-1 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-white/[0.05] transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-3 py-1 rounded text-xs font-semibold bg-[#626ee3] hover:bg-[#7480f0] text-white transition-colors cursor-pointer"
+              className="px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-500 hover:bg-indigo-400 text-white shadow-sm shadow-indigo-500/25 transition-colors cursor-pointer"
             >
               Save Test Case
             </button>
@@ -246,7 +246,7 @@ export const TestsPane: React.FC<TestsPaneProps> = ({
       {/* Test Case Tabs + Details */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Horizontal Pill Selector */}
-        <div className="flex items-center gap-1.5 px-3 py-2 bg-[#02203c]/60 border-b border-slate-700/40 overflow-x-auto shrink-0">
+        <div className="flex items-center gap-1.5 px-3 py-2 bg-[#061526]/65 border-b border-white/[0.06] overflow-x-auto no-scrollbar shrink-0">
           {allTests.map((tc, idx) => {
             const res = resultMap.get(tc.id);
             const active = selectedTest?.id === tc.id;
@@ -255,10 +255,10 @@ export const TestsPane: React.FC<TestsPaneProps> = ({
                 <button
                   type="button"
                   onClick={() => setSelectedTestId(tc.id)}
-                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
+                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-all cursor-pointer ${
                     active
-                      ? 'bg-[#1c3d5c] border-[#626ee3] text-white'
-                      : 'bg-[#001528]/70 border-slate-700/60 text-slate-300 hover:text-white hover:border-slate-500'
+                      ? 'bg-indigo-500/15 border-indigo-400/50 text-white shadow-[0_0_12px_rgba(99,102,241,0.18)]'
+                      : 'bg-[#04111f]/75 border-white/[0.08] text-slate-300 hover:text-white hover:border-white/[0.16]'
                   }`}
                 >
                   {res ? (
@@ -270,11 +270,11 @@ export const TestsPane: React.FC<TestsPaneProps> = ({
                   ) : tc.isHidden ? (
                     <Lock className="w-3 h-3 text-slate-400" />
                   ) : (
-                    <span className="w-2 h-2 rounded-full bg-slate-500" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-slate-500" />
                   )}
                   <span>{tc.name || `Case ${idx + 1}`}</span>
                   {tc.isCustom && (
-                    <span className="text-[9px] uppercase tracking-wider px-1 rounded bg-[#626ee3]/25 text-[#a5adff]">
+                    <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-indigo-500/25 text-indigo-200 border border-indigo-400/25">
                       Custom
                     </span>
                   )}
@@ -288,7 +288,7 @@ export const TestsPane: React.FC<TestsPaneProps> = ({
                         setSelectedTestId(question.testCases[0]?.id ?? '');
                       }
                     }}
-                    className="ml-0.5 p-1 rounded text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                    className="ml-0.5 p-1 rounded-md text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
                     title="Remove custom test"
                   >
                     <Trash2 className="w-3 h-3" />
@@ -306,12 +306,14 @@ export const TestsPane: React.FC<TestsPaneProps> = ({
               No test cases defined.
             </div>
           ) : selectedTest.isHidden && !selectedResult ? (
-            <div className="flex flex-col items-center justify-center py-8 px-4 rounded-lg bg-[#001528]/80 border border-slate-700/60 text-center gap-2">
-              <Lock className="w-6 h-6 text-slate-400" />
+            <div className="flex flex-col items-center justify-center py-8 px-4 rounded-xl bg-[#04111f]/80 border border-white/[0.08] text-center gap-2">
+              <div className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center">
+                <Lock className="w-4 h-4 text-slate-400" />
+              </div>
               <p className="text-xs font-semibold text-slate-200">{selectedTest.name}</p>
               <p className="text-xs text-slate-400 max-w-sm">
                 This is a hidden evaluation test case. Click{' '}
-                <span className="text-[#9aa3ff] font-medium">Submit Code</span> to run your
+                <span className="text-indigo-300 font-medium">Submit</span> to run your
                 solution against all hidden tests.
               </p>
             </div>
@@ -320,10 +322,10 @@ export const TestsPane: React.FC<TestsPaneProps> = ({
               {/* Status bar if executed */}
               {selectedResult && (
                 <div
-                  className={`flex items-center justify-between px-3 py-2 rounded-md border text-xs ${
+                  className={`flex items-center justify-between px-3.5 py-2 rounded-xl border text-xs ${
                     selectedResult.passed
-                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
-                      : 'bg-rose-500/10 border-rose-500/30 text-rose-200'
+                      ? 'bg-emerald-500/[0.12] border-emerald-400/35 text-emerald-200 shadow-[0_0_18px_rgba(16,185,129,0.12)]'
+                      : 'bg-rose-500/[0.12] border-rose-400/35 text-rose-200 shadow-[0_0_18px_rgba(244,63,94,0.12)]'
                   }`}
                 >
                   <span className="flex items-center gap-1.5 font-semibold">
@@ -339,12 +341,12 @@ export const TestsPane: React.FC<TestsPaneProps> = ({
                       </>
                     )}
                     {selectedTest.isHidden && (
-                      <span className="ml-1 px-1.5 py-0.5 rounded bg-slate-800/80 text-[10px] font-normal text-slate-300">
+                      <span className="ml-1 px-1.5 py-0.5 rounded-md bg-white/[0.08] text-[10px] font-normal text-slate-300">
                         Hidden Test
                       </span>
                     )}
                   </span>
-                  <span className="flex items-center gap-1 font-mono text-[11px] text-slate-300">
+                  <span className="flex items-center gap-1 font-mono tabular-nums text-[11px] text-slate-300">
                     <Clock className="w-3 h-3" />
                     {selectedResult.durationMs} ms
                   </span>
@@ -352,8 +354,9 @@ export const TestsPane: React.FC<TestsPaneProps> = ({
               )}
 
               {/* Input */}
-              <div className="rounded-md bg-[#001528] border border-slate-700/60 overflow-hidden">
-                <div className="px-3 py-1.5 bg-[#02203c]/80 border-b border-slate-700/50 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <div className="rounded-xl bg-[#04111f] border border-white/[0.08] overflow-hidden shadow-inner">
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-[#0a1d32]/75 border-b border-white/[0.06] text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
                   Input
                 </div>
                 <pre className="p-3 text-xs font-mono text-sky-100 overflow-x-auto leading-relaxed">
@@ -367,8 +370,9 @@ export const TestsPane: React.FC<TestsPaneProps> = ({
                   selectedResult ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'
                 }`}
               >
-                <div className="rounded-md bg-[#001528] border border-slate-700/60 overflow-hidden">
-                  <div className="px-3 py-1.5 bg-[#02203c]/80 border-b border-slate-700/50 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <div className="rounded-xl bg-[#04111f] border border-white/[0.08] overflow-hidden shadow-inner">
+                  <div className="flex items-center gap-2 px-3 py-1.5 bg-[#0a1d32]/75 border-b border-white/[0.06] text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                     Expected Output
                   </div>
                   <pre className="p-3 text-xs font-mono text-emerald-200 overflow-x-auto leading-relaxed">
@@ -380,14 +384,19 @@ export const TestsPane: React.FC<TestsPaneProps> = ({
 
                 {selectedResult && (
                   <div
-                    className={`rounded-md bg-[#001528] border overflow-hidden ${
+                    className={`rounded-xl bg-[#04111f] border overflow-hidden shadow-inner ${
                       selectedResult.passed
-                        ? 'border-emerald-500/40'
-                        : 'border-rose-500/40'
+                        ? 'border-emerald-400/35 shadow-[0_0_16px_rgba(16,185,129,0.08)]'
+                        : 'border-rose-400/40 shadow-[0_0_16px_rgba(244,63,94,0.1)]'
                     }`}
                   >
-                    <div className="px-3 py-1.5 bg-[#02203c]/80 border-b border-slate-700/50 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                      Your Output
+                    <div className="flex items-center gap-2 px-3 py-1.5 bg-[#0a1d32]/75 border-b border-white/[0.06] text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          selectedResult.passed ? 'bg-emerald-400' : 'bg-rose-400'
+                        }`}
+                      />
+                      Actual Output
                     </div>
                     <pre
                       className={`p-3 text-xs font-mono overflow-x-auto leading-relaxed ${

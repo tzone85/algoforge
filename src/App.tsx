@@ -311,7 +311,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#02203c] text-slate-100 flex flex-col">
+    <div className="min-h-screen af-ambient-bg text-slate-100 flex flex-col">
       <Navbar
         activeTab={activeTab}
         onNavigate={handleNavigate}

@@ -583,19 +583,41 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
     }));
   };
 
+  const inputClass =
+    'w-full px-3.5 py-2 rounded-xl bg-[#04111f]/90 border border-white/[0.08] text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all';
+  const inputMonoClass =
+    'w-full px-3.5 py-2 rounded-xl bg-[#04111f]/90 border border-white/[0.08] text-sm font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all';
+  const selectClass =
+    'w-full px-3 py-2 rounded-xl bg-[#04111f]/90 border border-white/[0.08] text-sm text-white focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all';
+  const codeTextareaClass =
+    'w-full px-4 py-3 rounded-xl bg-[#030e1a] border border-white/[0.08] text-xs sm:text-[13px] font-mono text-slate-100 leading-relaxed placeholder:text-slate-500 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all';
+
+  const getDifficultyDot = (diff: Difficulty): string => {
+    switch (diff) {
+      case 'Easy':
+        return 'bg-emerald-400';
+      case 'Medium':
+        return 'bg-sky-400';
+      case 'Hard':
+        return 'bg-rose-400';
+      case 'Very Hard':
+        return 'bg-violet-400';
+    }
+  };
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-      <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-6 items-start">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="grid grid-cols-1 lg:grid-cols-[324px_1fr] gap-6 items-start">
         {/* Left Sidebar: Existing Questions & Import/Export */}
-        <aside className="lg:sticky lg:top-22 bg-[#001528]/90 border border-slate-700/50 rounded-2xl p-4 space-y-3.5 shadow-lg shadow-black/20">
+        <aside className="lg:sticky lg:top-20 af-card backdrop-blur-xl rounded-2xl p-4 space-y-4">
           <div className="space-y-2.5">
             <button
               type="button"
               onClick={handleCreateNew}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#626ee3] hover:bg-[#7480f0] transition-all shadow-md shadow-[#626ee3]/25 cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-b from-indigo-500 to-[#5661d6] hover:from-indigo-400 hover:to-[#626ee3] border border-indigo-300/25 shadow-[0_8px_22px_-6px_rgba(99,102,241,0.6),inset_0_1px_0_rgba(255,255,255,0.22)] active:scale-[0.98] transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              Create New Question
+              <span>Create New Question</span>
             </button>
 
             <div className="grid grid-cols-2 gap-2">
@@ -609,45 +631,54 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-200 bg-[#15314b] hover:bg-[#1c3d5c] border border-slate-700/60 transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.09] active:scale-[0.98] transition-all cursor-pointer"
               >
-                <Upload className="w-3.5 h-3.5 text-[#818cf8]" />
-                Import JSON
+                <Upload className="w-3.5 h-3.5 text-indigo-300" />
+                <span>Import JSON</span>
               </button>
               <button
                 type="button"
                 onClick={handleExportAll}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-200 bg-[#15314b] hover:bg-[#1c3d5c] border border-slate-700/60 transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.09] active:scale-[0.98] transition-all cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5 text-[#818cf8]" />
-                Export All
+                <Download className="w-3.5 h-3.5 text-sky-300" />
+                <span>Export All</span>
               </button>
             </div>
           </div>
 
           {/* Search & Source Filter */}
-          <div className="space-y-2 pt-2 border-t border-slate-700/40">
+          <div className="space-y-2.5 pt-3 border-t border-white/[0.08]">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                Question Bank
+              </span>
+              <span className="text-[11px] font-mono text-slate-400 tabular-nums">
+                {filteredQuestions.length} / {questions.length}
+              </span>
+            </div>
+
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Filter questions..."
-                className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[#02203c] border border-slate-700/60 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-[#626ee3]"
+                className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#04111f]/90 border border-white/[0.08] text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all"
               />
             </div>
 
-            <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#02203c] border border-slate-700/50 text-[11px] font-medium">
+            <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#04111f]/85 border border-white/[0.06] text-[11px] font-semibold">
               {(['all', 'custom', 'builtin'] as SourceFilter[]).map((f) => (
                 <button
                   key={f}
                   type="button"
                   onClick={() => setSourceFilter(f)}
-                  className={`py-1 rounded-md capitalize transition-colors cursor-pointer ${
+                  className={`py-1.5 rounded-lg capitalize border transition-all cursor-pointer ${
                     sourceFilter === f
-                      ? 'bg-[#626ee3] text-white'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-indigo-500/20 text-indigo-200 border-indigo-400/35'
+                      : 'text-slate-400 border-transparent hover:text-slate-200'
                   }`}
                 >
                   {f === 'builtin' ? 'Built-in' : f}
@@ -657,29 +688,45 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
           </div>
 
           {/* Question List */}
-          <div className="max-h-[calc(100vh-22rem)] overflow-y-auto space-y-1.5 pr-1">
+          <div className="max-h-[calc(100vh-24rem)] overflow-y-auto space-y-1.5 pr-1">
             {filteredQuestions.map((q) => {
               const isSelected = !isNewMode && draft.id === q.id;
               return (
                 <div
                   key={q.id}
-                  className={`group rounded-xl p-2.5 border transition-all ${
+                  className={`relative group rounded-xl pl-3 pr-2.5 py-2.5 border transition-all ${
                     isSelected
-                      ? 'bg-[#15314b] border-[#626ee3]/70 shadow-sm'
-                      : 'bg-[#02203c]/50 border-transparent hover:bg-[#15314b]/60 hover:border-slate-700/60'
+                      ? 'bg-gradient-to-r from-indigo-500/[0.16] via-indigo-500/[0.07] to-sky-500/[0.02] border-indigo-400/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+                      : 'bg-[#04111f]/45 border-white/[0.05] hover:bg-white/[0.04] hover:border-white/[0.1]'
                   }`}
                 >
+                  {isSelected && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-gradient-to-b from-indigo-400 to-sky-400 shadow-[0_0_8px_rgba(99,102,241,0.8)]"
+                    />
+                  )}
+
                   <div className="flex items-start justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => handleSelectExisting(q)}
                       className="text-left flex-1 min-w-0 cursor-pointer"
                     >
-                      <div className="text-xs font-semibold text-slate-100 truncate">
+                      <div
+                        className={`text-xs font-semibold truncate ${
+                          isSelected ? 'text-white' : 'text-slate-200'
+                        }`}
+                      >
                         {q.title}
                       </div>
-                      <div className="flex items-center gap-1.5 mt-1">
-                        <span className="text-[10px] text-slate-400">
+                      <div className="flex items-center gap-1.5 mt-1.5">
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${getDifficultyDot(
+                            q.difficulty,
+                          )}`}
+                        />
+                        <span className="text-[10px] text-slate-400 shrink-0">
                           {q.difficulty}
                         </span>
                         <span className="text-slate-600">·</span>
@@ -687,12 +734,12 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                           {q.category}
                         </span>
                         {q.isCustom ? (
-                          <span className="inline-flex items-center gap-0.5 text-[9px] font-semibold px-1.5 py-0.5 rounded bg-[#626ee3]/25 text-[#a5b4fc]">
+                          <span className="inline-flex items-center gap-0.5 text-[9px] font-semibold px-1.5 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-400/25 shrink-0">
                             <Sparkles className="w-2.5 h-2.5" />
                             Custom
                           </span>
                         ) : (
-                          <span className="text-[9px] font-medium px-1.5 py-0.5 rounded bg-slate-700/50 text-slate-300">
+                          <span className="text-[9px] font-medium px-1.5 py-0.5 rounded-md bg-white/[0.05] text-slate-400 border border-white/[0.06] shrink-0">
                             Built-in
                           </span>
                         )}
@@ -703,7 +750,7 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                       type="button"
                       onClick={() => handleDuplicate(q)}
                       title="Duplicate to Customize"
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#001528] transition-colors shrink-0 cursor-pointer"
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-200 hover:bg-white/[0.08] border border-transparent hover:border-white/[0.1] transition-all shrink-0 cursor-pointer"
                     >
                       <Copy className="w-3.5 h-3.5" />
                     </button>
@@ -712,7 +759,7 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
               );
             })}
             {filteredQuestions.length === 0 && (
-              <p className="text-xs text-slate-400 text-center py-6">
+              <p className="text-xs text-slate-400 text-center py-8">
                 No matching questions.
               </p>
             )}
@@ -720,21 +767,21 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
         </aside>
 
         {/* Right Form Editor */}
-        <section className="bg-[#15314b]/70 border border-slate-700/50 rounded-2xl overflow-hidden shadow-lg shadow-black/20">
+        <section className="af-card rounded-2xl overflow-hidden">
           {/* Top Action Bar */}
-          <div className="bg-[#001528]/90 border-b border-slate-700/50 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold text-white tracking-tight">
+          <div className="bg-[#04111f]/85 border-b border-white/[0.08] px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-lg sm:text-xl font-extrabold text-white tracking-tight truncate">
                   {isNewMode
                     ? 'New Custom Question'
                     : draft.title || 'Edit Question'}
                 </h1>
                 <span
-                  className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${
+                  className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
                     isNewMode || draft.isCustom
-                      ? 'bg-[#626ee3]/20 text-[#a5b4fc] border-[#626ee3]/40'
-                      : 'bg-slate-700/50 text-slate-300 border-slate-600/50'
+                      ? 'bg-indigo-500/15 text-indigo-200 border-indigo-400/30'
+                      : 'bg-white/[0.05] text-slate-300 border-white/[0.1]'
                   }`}
                 >
                   {isNewMode
@@ -744,21 +791,21 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                       : 'Built-in Override'}
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-400 mt-1">
                 Customize problem prompts, multi-language templates, reference
                 solutions, and executable JSON test cases.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               {!isNewMode && (
                 <button
                   type="button"
                   onClick={() => onOpenInWorkspace(draft.id)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-slate-200 bg-[#15314b] hover:bg-[#1c3d5c] border border-slate-700/60 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-100 bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] active:scale-[0.98] transition-all cursor-pointer"
                 >
-                  <ExternalLink className="w-3.5 h-3.5 text-[#818cf8]" />
-                  Open in Workspace
+                  <ExternalLink className="w-3.5 h-3.5 text-sky-300" />
+                  <span>Open in Workspace</span>
                 </button>
               )}
 
@@ -766,14 +813,14 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                 <button
                   type="button"
                   onClick={handleDelete}
-                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border active:scale-[0.98] transition-all cursor-pointer ${
                     confirmDelete
-                      ? 'bg-rose-600 text-white border-rose-500'
+                      ? 'bg-rose-600 text-white border-rose-400/50 shadow-[0_6px_16px_-6px_rgba(244,63,94,0.7)]'
                       : 'bg-rose-500/10 text-rose-300 border-rose-500/30 hover:bg-rose-500/20'
                   }`}
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  {confirmDelete ? 'Confirm Delete?' : 'Delete'}
+                  <span>{confirmDelete ? 'Confirm Delete?' : 'Delete'}</span>
                 </button>
               )}
 
@@ -781,10 +828,10 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                 type="button"
                 disabled={saving}
                 onClick={handleSave}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white bg-[#626ee3] hover:bg-[#7480f0] disabled:opacity-60 transition-all shadow-md shadow-[#626ee3]/25 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-b from-indigo-500 to-[#5661d6] hover:from-indigo-400 hover:to-[#626ee3] border border-indigo-300/25 shadow-[0_8px_22px_-6px_rgba(99,102,241,0.6),inset_0_1px_0_rgba(255,255,255,0.22)] disabled:opacity-60 active:scale-[0.98] transition-all cursor-pointer"
               >
                 <Save className="w-3.5 h-3.5" />
-                {saving ? 'Saving...' : 'Save Question'}
+                <span>{saving ? 'Saving...' : 'Save Question'}</span>
               </button>
             </div>
           </div>
@@ -792,10 +839,10 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
           {/* Feedback Banner */}
           {feedback && (
             <div
-              className={`px-5 py-2.5 text-xs font-medium flex items-center gap-2 border-b ${
+              className={`px-5 sm:px-6 py-2.5 text-xs font-semibold flex items-center gap-2 border-b ${
                 feedback.type === 'success'
-                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                  : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                  ? 'bg-emerald-500/12 text-emerald-300 border-emerald-500/25'
+                  : 'bg-rose-500/12 text-rose-300 border-rose-500/25'
               }`}
             >
               {feedback.type === 'success' ? (
@@ -808,7 +855,7 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
           )}
 
           {/* Editor Sub-Tabs */}
-          <div className="flex items-center gap-1 px-5 pt-3 border-b border-slate-700/50 bg-[#0c233a]/60">
+          <div className="flex items-center gap-1 px-5 sm:px-6 pt-2.5 border-b border-white/[0.08] bg-[#04111f]/50 overflow-x-auto no-scrollbar">
             {[
               { id: 'details' as StudioTab, label: 'Details & Prompt', icon: FileText },
               { id: 'code' as StudioTab, label: 'Starter & Solution Code', icon: Code2 },
@@ -825,14 +872,18 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-all cursor-pointer whitespace-nowrap tabular-nums ${
                     active
-                      ? 'border-[#626ee3] text-white'
+                      ? 'border-indigo-400 text-white'
                       : 'border-transparent text-slate-400 hover:text-slate-200'
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5" />
-                  {tab.label}
+                  <Icon
+                    className={`w-3.5 h-3.5 ${
+                      active ? 'text-indigo-300' : 'text-slate-500'
+                    }`}
+                  />
+                  <span>{tab.label}</span>
                 </button>
               );
             })}
@@ -841,321 +892,357 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
           {/* Tab Body */}
           <div className="p-5 sm:p-6 space-y-6">
             {activeTab === 'details' && (
-              <div className="space-y-5">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <label className="block space-y-1.5">
-                    <span className="text-xs font-semibold text-slate-300">
-                      Question Title *
-                    </span>
-                    <input
-                      type="text"
-                      value={draft.title}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setDraft((prev) => ({
-                          ...prev,
-                          title: val,
-                          slug: isNewMode ? slugify(val) : prev.slug,
-                        }));
-                      }}
-                      placeholder="e.g., Two Number Sum"
-                      className="w-full px-3.5 py-2 rounded-lg bg-[#001528] border border-slate-700/60 text-sm text-white focus:outline-none focus:border-[#626ee3]"
-                    />
-                  </label>
+              <div className="space-y-6">
+                {/* Section 1: Metadata & Signature */}
+                <div className="space-y-4">
+                  <div className="flex items-center gap-3">
+                    <h2 className="text-[11px] font-bold uppercase tracking-widest text-indigo-300/90">
+                      Identity & Signature
+                    </h2>
+                    <div className="flex-1 h-px bg-white/[0.07]" />
+                  </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <label className="block space-y-1.5">
                       <span className="text-xs font-semibold text-slate-300">
-                        Difficulty
+                        Question Title *
                       </span>
-                      <select
-                        value={draft.difficulty}
+                      <input
+                        type="text"
+                        value={draft.title}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setDraft((prev) => ({
+                            ...prev,
+                            title: val,
+                            slug: isNewMode ? slugify(val) : prev.slug,
+                          }));
+                        }}
+                        placeholder="e.g., Two Number Sum"
+                        className={inputClass}
+                      />
+                    </label>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <label className="block space-y-1.5">
+                        <span className="text-xs font-semibold text-slate-300">
+                          Difficulty
+                        </span>
+                        <select
+                          value={draft.difficulty}
+                          onChange={(e) =>
+                            setDraft((prev) => ({
+                              ...prev,
+                              difficulty: e.target.value as Difficulty,
+                            }))
+                          }
+                          className={selectClass}
+                        >
+                          {ALL_DIFFICULTIES.map((d) => (
+                            <option key={d} value={d}>
+                              {d}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+
+                      <label className="block space-y-1.5">
+                        <span className="text-xs font-semibold text-slate-300">
+                          Category
+                        </span>
+                        <select
+                          value={draft.category}
+                          onChange={(e) =>
+                            setDraft((prev) => ({
+                              ...prev,
+                              category: e.target.value as Category,
+                            }))
+                          }
+                          className={selectClass}
+                        >
+                          {ALL_CATEGORIES.map((c) => (
+                            <option key={c} value={c}>
+                              {c}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <label className="block space-y-1.5">
+                      <span className="text-xs font-semibold text-slate-300">
+                        Function Name *
+                      </span>
+                      <input
+                        type="text"
+                        value={draft.functionName}
                         onChange={(e) =>
                           setDraft((prev) => ({
                             ...prev,
-                            difficulty: e.target.value as Difficulty,
+                            functionName: e.target.value,
                           }))
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-[#001528] border border-slate-700/60 text-sm text-white focus:outline-none focus:border-[#626ee3]"
-                      >
-                        {ALL_DIFFICULTIES.map((d) => (
-                          <option key={d} value={d}>
-                            {d}
-                          </option>
-                        ))}
-                      </select>
+                        placeholder="twoNumberSum"
+                        className={inputMonoClass}
+                      />
                     </label>
 
                     <label className="block space-y-1.5">
                       <span className="text-xs font-semibold text-slate-300">
-                        Category
+                        Parameter Names (comma-separated)
                       </span>
-                      <select
-                        value={draft.category}
+                      <input
+                        type="text"
+                        value={draft.parameterNamesText}
                         onChange={(e) =>
                           setDraft((prev) => ({
                             ...prev,
-                            category: e.target.value as Category,
+                            parameterNamesText: e.target.value,
                           }))
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-[#001528] border border-slate-700/60 text-sm text-white focus:outline-none focus:border-[#626ee3]"
+                        placeholder="array, targetSum"
+                        className={inputMonoClass}
+                      />
+                    </label>
+
+                    <label className="block space-y-1.5">
+                      <span className="text-xs font-semibold text-slate-300">
+                        Output Comparison Mode
+                      </span>
+                      <select
+                        value={draft.orderComparator}
+                        onChange={(e) =>
+                          setDraft((prev) => ({
+                            ...prev,
+                            orderComparator: e.target.value as QuestionDraft['orderComparator'],
+                          }))
+                        }
+                        className={selectClass}
                       >
-                        {ALL_CATEGORIES.map((c) => (
-                          <option key={c} value={c}>
-                            {c}
-                          </option>
-                        ))}
+                        <option value="exact">Exact Match</option>
+                        <option value="unordered_array">Unordered Array</option>
+                        <option value="unordered_nested_array">
+                          Unordered Nested Array
+                        </option>
                       </select>
                     </label>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <label className="block space-y-1.5">
-                    <span className="text-xs font-semibold text-slate-300">
-                      Function Name *
-                    </span>
-                    <input
-                      type="text"
-                      value={draft.functionName}
-                      onChange={(e) =>
-                        setDraft((prev) => ({
-                          ...prev,
-                          functionName: e.target.value,
-                        }))
-                      }
-                      placeholder="twoNumberSum"
-                      className="w-full px-3.5 py-2 rounded-lg bg-[#001528] border border-slate-700/60 text-sm font-mono text-white focus:outline-none focus:border-[#626ee3]"
-                    />
-                  </label>
-
-                  <label className="block space-y-1.5">
-                    <span className="text-xs font-semibold text-slate-300">
-                      Parameter Names (comma-separated)
-                    </span>
-                    <input
-                      type="text"
-                      value={draft.parameterNamesText}
-                      onChange={(e) =>
-                        setDraft((prev) => ({
-                          ...prev,
-                          parameterNamesText: e.target.value,
-                        }))
-                      }
-                      placeholder="array, targetSum"
-                      className="w-full px-3.5 py-2 rounded-lg bg-[#001528] border border-slate-700/60 text-sm font-mono text-white focus:outline-none focus:border-[#626ee3]"
-                    />
-                  </label>
-
-                  <label className="block space-y-1.5">
-                    <span className="text-xs font-semibold text-slate-300">
-                      Output Comparison Mode
-                    </span>
-                    <select
-                      value={draft.orderComparator}
-                      onChange={(e) =>
-                        setDraft((prev) => ({
-                          ...prev,
-                          orderComparator: e.target.value as QuestionDraft['orderComparator'],
-                        }))
-                      }
-                      className="w-full px-3 py-2 rounded-lg bg-[#001528] border border-slate-700/60 text-sm text-white focus:outline-none focus:border-[#626ee3]"
-                    >
-                      <option value="exact">Exact Match</option>
-                      <option value="unordered_array">Unordered Array</option>
-                      <option value="unordered_nested_array">
-                        Unordered Nested Array
-                      </option>
-                    </select>
-                  </label>
-                </div>
-
-                {/* Prompt */}
-                <label className="block space-y-1.5">
-                  <span className="text-xs font-semibold text-slate-300">
-                    Problem Statement / Prompt
-                  </span>
-                  <textarea
-                    rows={5}
-                    value={draft.prompt}
-                    onChange={(e) =>
-                      setDraft((prev) => ({ ...prev, prompt: e.target.value }))
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#001528] border border-slate-700/60 text-sm text-slate-100 leading-relaxed focus:outline-none focus:border-[#626ee3]"
-                  />
-                </label>
-
-                {/* Sample Input / Output */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <label className="block space-y-1.5">
-                    <span className="text-xs font-semibold text-slate-300">
-                      Sample Input
-                    </span>
-                    <textarea
-                      rows={3}
-                      value={draft.sampleInput}
-                      onChange={(e) =>
-                        setDraft((prev) => ({
-                          ...prev,
-                          sampleInput: e.target.value,
-                        }))
-                      }
-                      className="w-full px-3.5 py-2 rounded-lg bg-[#001528] border border-slate-700/60 text-xs font-mono text-slate-100 focus:outline-none focus:border-[#626ee3]"
-                    />
-                  </label>
-
-                  <label className="block space-y-1.5">
-                    <span className="text-xs font-semibold text-slate-300">
-                      Sample Output
-                    </span>
-                    <textarea
-                      rows={3}
-                      value={draft.sampleOutput}
-                      onChange={(e) =>
-                        setDraft((prev) => ({
-                          ...prev,
-                          sampleOutput: e.target.value,
-                        }))
-                      }
-                      className="w-full px-3.5 py-2 rounded-lg bg-[#001528] border border-slate-700/60 text-xs font-mono text-slate-100 focus:outline-none focus:border-[#626ee3]"
-                    />
-                  </label>
-                </div>
-
-                {/* Optimal Complexity */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-slate-700/40">
-                  <label className="block space-y-1.5">
-                    <span className="text-xs font-semibold text-slate-300">
-                      Optimal Time Complexity
-                    </span>
-                    <input
-                      type="text"
-                      value={draft.optimalTime}
-                      onChange={(e) =>
-                        setDraft((prev) => ({
-                          ...prev,
-                          optimalTime: e.target.value,
-                        }))
-                      }
-                      placeholder="O(n)"
-                      className="w-full px-3.5 py-2 rounded-lg bg-[#001528] border border-slate-700/60 text-sm font-mono text-white focus:outline-none focus:border-[#626ee3]"
-                    />
-                  </label>
-
-                  <label className="block space-y-1.5">
-                    <span className="text-xs font-semibold text-slate-300">
-                      Optimal Space Complexity
-                    </span>
-                    <input
-                      type="text"
-                      value={draft.optimalSpace}
-                      onChange={(e) =>
-                        setDraft((prev) => ({
-                          ...prev,
-                          optimalSpace: e.target.value,
-                        }))
-                      }
-                      placeholder="O(n)"
-                      className="w-full px-3.5 py-2 rounded-lg bg-[#001528] border border-slate-700/60 text-sm font-mono text-white focus:outline-none focus:border-[#626ee3]"
-                    />
-                  </label>
-
-                  <label className="block space-y-1.5">
-                    <span className="text-xs font-semibold text-slate-300">
-                      Complexity Notes
-                    </span>
-                    <input
-                      type="text"
-                      value={draft.optimalNotes}
-                      onChange={(e) =>
-                        setDraft((prev) => ({
-                          ...prev,
-                          optimalNotes: e.target.value,
-                        }))
-                      }
-                      placeholder="Where n is the input length"
-                      className="w-full px-3.5 py-2 rounded-lg bg-[#001528] border border-slate-700/60 text-sm text-white focus:outline-none focus:border-[#626ee3]"
-                    />
-                  </label>
-                </div>
-
-                {/* Constraints & Hints */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 border-t border-slate-700/40">
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-slate-300">
-                        Constraints
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => addListItem('constraints')}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#818cf8] hover:text-white cursor-pointer"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        Add
-                      </button>
-                    </div>
-                    <div className="space-y-2">
-                      {draft.constraints.map((c, idx) => (
-                        <div key={idx} className="flex items-center gap-2">
-                          <input
-                            type="text"
-                            value={c}
-                            onChange={(e) =>
-                              updateListItem('constraints', idx, e.target.value)
-                            }
-                            placeholder={`Constraint ${idx + 1}`}
-                            className="flex-1 px-3 py-1.5 rounded-lg bg-[#001528] border border-slate-700/60 text-xs text-slate-100 focus:outline-none focus:border-[#626ee3]"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => removeListItem('constraints', idx)}
-                            aria-label="Remove constraint"
-                            className="p-1.5 text-slate-400 hover:text-rose-400 cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
+                {/* Section 2: Prompt & Samples */}
+                <div className="space-y-4">
+                  <div className="flex items-center gap-3">
+                    <h2 className="text-[11px] font-bold uppercase tracking-widest text-indigo-300/90">
+                      Prompt & Sample I/O
+                    </h2>
+                    <div className="flex-1 h-px bg-white/[0.07]" />
                   </div>
 
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between">
+                  <label className="block space-y-1.5">
+                    <span className="text-xs font-semibold text-slate-300">
+                      Problem Statement / Prompt
+                    </span>
+                    <textarea
+                      rows={5}
+                      value={draft.prompt}
+                      onChange={(e) =>
+                        setDraft((prev) => ({ ...prev, prompt: e.target.value }))
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#04111f]/90 border border-white/[0.08] text-sm text-slate-100 leading-relaxed focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                    />
+                  </label>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <label className="block space-y-1.5">
                       <span className="text-xs font-semibold text-slate-300">
-                        Progressive Hints
+                        Sample Input
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => addListItem('hints')}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#818cf8] hover:text-white cursor-pointer"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        Add
-                      </button>
+                      <textarea
+                        rows={3}
+                        value={draft.sampleInput}
+                        onChange={(e) =>
+                          setDraft((prev) => ({
+                            ...prev,
+                            sampleInput: e.target.value,
+                          }))
+                        }
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#030e1a] border border-white/[0.08] text-xs font-mono text-slate-100 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                      />
+                    </label>
+
+                    <label className="block space-y-1.5">
+                      <span className="text-xs font-semibold text-slate-300">
+                        Sample Output
+                      </span>
+                      <textarea
+                        rows={3}
+                        value={draft.sampleOutput}
+                        onChange={(e) =>
+                          setDraft((prev) => ({
+                            ...prev,
+                            sampleOutput: e.target.value,
+                          }))
+                        }
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#030e1a] border border-white/[0.08] text-xs font-mono text-slate-100 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                {/* Section 3: Optimal Complexity */}
+                <div className="space-y-4">
+                  <div className="flex items-center gap-3">
+                    <h2 className="text-[11px] font-bold uppercase tracking-widest text-indigo-300/90">
+                      Optimal Complexity Targets
+                    </h2>
+                    <div className="flex-1 h-px bg-white/[0.07]" />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <label className="block space-y-1.5">
+                      <span className="text-xs font-semibold text-slate-300">
+                        Optimal Time Complexity
+                      </span>
+                      <input
+                        type="text"
+                        value={draft.optimalTime}
+                        onChange={(e) =>
+                          setDraft((prev) => ({
+                            ...prev,
+                            optimalTime: e.target.value,
+                          }))
+                        }
+                        placeholder="O(n)"
+                        className={inputMonoClass}
+                      />
+                    </label>
+
+                    <label className="block space-y-1.5">
+                      <span className="text-xs font-semibold text-slate-300">
+                        Optimal Space Complexity
+                      </span>
+                      <input
+                        type="text"
+                        value={draft.optimalSpace}
+                        onChange={(e) =>
+                          setDraft((prev) => ({
+                            ...prev,
+                            optimalSpace: e.target.value,
+                          }))
+                        }
+                        placeholder="O(n)"
+                        className={inputMonoClass}
+                      />
+                    </label>
+
+                    <label className="block space-y-1.5">
+                      <span className="text-xs font-semibold text-slate-300">
+                        Complexity Notes
+                      </span>
+                      <input
+                        type="text"
+                        value={draft.optimalNotes}
+                        onChange={(e) =>
+                          setDraft((prev) => ({
+                            ...prev,
+                            optimalNotes: e.target.value,
+                          }))
+                        }
+                        placeholder="Where n is the input length"
+                        className={inputClass}
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                {/* Section 4: Constraints & Progressive Hints */}
+                <div className="space-y-4">
+                  <div className="flex items-center gap-3">
+                    <h2 className="text-[11px] font-bold uppercase tracking-widest text-indigo-300/90">
+                      Constraints & Progressive Hints
+                    </h2>
+                    <div className="flex-1 h-px bg-white/[0.07]" />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div className="space-y-2.5 bg-[#04111f]/50 border border-white/[0.07] rounded-xl p-4">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-slate-200">
+                          Constraints
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => addListItem('constraints')}
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold text-indigo-300 hover:text-white bg-indigo-500/12 hover:bg-indigo-500/20 border border-indigo-400/25 transition-colors cursor-pointer"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Add</span>
+                        </button>
+                      </div>
+                      <div className="space-y-2">
+                        {draft.constraints.map((c, idx) => (
+                          <div key={idx} className="flex items-center gap-2">
+                            <input
+                              type="text"
+                              value={c}
+                              onChange={(e) =>
+                                updateListItem('constraints', idx, e.target.value)
+                              }
+                              placeholder={`Constraint ${idx + 1}`}
+                              className="flex-1 px-3 py-1.5 rounded-lg bg-[#04111f]/90 border border-white/[0.08] text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => removeListItem('constraints', idx)}
+                              aria-label="Remove constraint"
+                              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                    <div className="space-y-2">
-                      {draft.hints.map((h, idx) => (
-                        <div key={idx} className="flex items-center gap-2">
-                          <input
-                            type="text"
-                            value={h}
-                            onChange={(e) =>
-                              updateListItem('hints', idx, e.target.value)
-                            }
-                            placeholder={`Hint ${idx + 1}`}
-                            className="flex-1 px-3 py-1.5 rounded-lg bg-[#001528] border border-slate-700/60 text-xs text-slate-100 focus:outline-none focus:border-[#626ee3]"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => removeListItem('hints', idx)}
-                            aria-label="Remove hint"
-                            className="p-1.5 text-slate-400 hover:text-rose-400 cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      ))}
+
+                    <div className="space-y-2.5 bg-[#04111f]/50 border border-white/[0.07] rounded-xl p-4">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-slate-200">
+                          Progressive Hints
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => addListItem('hints')}
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold text-indigo-300 hover:text-white bg-indigo-500/12 hover:bg-indigo-500/20 border border-indigo-400/25 transition-colors cursor-pointer"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Add</span>
+                        </button>
+                      </div>
+                      <div className="space-y-2">
+                        {draft.hints.map((h, idx) => (
+                          <div key={idx} className="flex items-center gap-2">
+                            <input
+                              type="text"
+                              value={h}
+                              onChange={(e) =>
+                                updateListItem('hints', idx, e.target.value)
+                              }
+                              placeholder={`Hint ${idx + 1}`}
+                              className="flex-1 px-3 py-1.5 rounded-lg bg-[#04111f]/90 border border-white/[0.08] text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => removeListItem('hints', idx)}
+                              aria-label="Remove hint"
+                              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1163,10 +1250,10 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
             )}
 
             {activeTab === 'code' && (
-              <div className="space-y-5">
+              <div className="space-y-6">
                 {/* Language Switcher */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="inline-flex items-center p-1 rounded-lg bg-[#001528] border border-slate-700/60">
+                  <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#04111f]/90 border border-white/[0.08]">
                     {(
                       [
                         { id: 'javascript', label: 'JavaScript' },
@@ -1178,10 +1265,10 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                         key={lang.id}
                         type="button"
                         onClick={() => setEditorLang(lang.id)}
-                        className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+                        className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                           editorLang === lang.id
-                            ? 'bg-[#626ee3] text-white shadow-sm'
-                            : 'text-slate-300 hover:text-white'
+                            ? 'bg-indigo-500/20 text-indigo-200 border-indigo-400/35'
+                            : 'text-slate-400 border-transparent hover:text-slate-200'
                         }`}
                       >
                         {lang.label}
@@ -1190,119 +1277,129 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                   </div>
 
                   <span className="text-xs text-slate-400">
-                    Make sure the function signature matches{' '}
-                    <code className="text-[#a5b4fc] font-mono">
+                    Function signature must match{' '}
+                    <code className="px-1.5 py-0.5 rounded bg-[#04111f] border border-white/[0.08] text-indigo-300 font-mono">
                       {draft.functionName || 'functionName'}
                     </code>
-                    .
                   </span>
                 </div>
 
                 {/* Starter Code */}
-                <label className="block space-y-1.5">
-                  <span className="text-xs font-semibold text-slate-300">
-                    Starter Code ({editorLang})
-                  </span>
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3">
+                    <h2 className="text-[11px] font-bold uppercase tracking-widest text-indigo-300/90">
+                      Starter Template ({editorLang})
+                    </h2>
+                    <div className="flex-1 h-px bg-white/[0.07]" />
+                  </div>
                   <textarea
                     rows={8}
                     spellCheck={false}
                     value={currentStarterCode}
                     onChange={(e) => setCurrentStarterCode(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl bg-[#001528] border border-slate-700/60 text-xs sm:text-sm font-mono text-slate-100 leading-relaxed focus:outline-none focus:border-[#626ee3]"
+                    className={codeTextareaClass}
                   />
-                </label>
+                </div>
 
-                {/* Reference Solution Metadata */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-slate-700/40">
+                {/* Reference Solution Metadata & Code */}
+                <div className="space-y-4">
+                  <div className="flex items-center gap-3">
+                    <h2 className="text-[11px] font-bold uppercase tracking-widest text-indigo-300/90">
+                      Reference Solution ({editorLang})
+                    </h2>
+                    <div className="flex-1 h-px bg-white/[0.07]" />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                    <label className="block space-y-1.5">
+                      <span className="text-xs font-semibold text-slate-300">
+                        Solution Approach Name
+                      </span>
+                      <input
+                        type="text"
+                        value={draft.solutionName}
+                        onChange={(e) =>
+                          setDraft((prev) => ({
+                            ...prev,
+                            solutionName: e.target.value,
+                          }))
+                        }
+                        className="w-full px-3.5 py-2 rounded-xl bg-[#04111f]/90 border border-white/[0.08] text-xs text-white focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                      />
+                    </label>
+                    <label className="block space-y-1.5">
+                      <span className="text-xs font-semibold text-slate-300">
+                        Solution Time
+                      </span>
+                      <input
+                        type="text"
+                        value={draft.solutionTime}
+                        onChange={(e) =>
+                          setDraft((prev) => ({
+                            ...prev,
+                            solutionTime: e.target.value,
+                          }))
+                        }
+                        className="w-full px-3.5 py-2 rounded-xl bg-[#04111f]/90 border border-white/[0.08] text-xs font-mono text-white focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                      />
+                    </label>
+                    <label className="block space-y-1.5">
+                      <span className="text-xs font-semibold text-slate-300">
+                        Solution Space
+                      </span>
+                      <input
+                        type="text"
+                        value={draft.solutionSpace}
+                        onChange={(e) =>
+                          setDraft((prev) => ({
+                            ...prev,
+                            solutionSpace: e.target.value,
+                          }))
+                        }
+                        className="w-full px-3.5 py-2 rounded-xl bg-[#04111f]/90 border border-white/[0.08] text-xs font-mono text-white focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                      />
+                    </label>
+                  </div>
+
                   <label className="block space-y-1.5">
                     <span className="text-xs font-semibold text-slate-300">
-                      Solution Approach Name
+                      Solution Explanation
                     </span>
-                    <input
-                      type="text"
-                      value={draft.solutionName}
+                    <textarea
+                      rows={3}
+                      value={draft.solutionExplanation}
                       onChange={(e) =>
                         setDraft((prev) => ({
                           ...prev,
-                          solutionName: e.target.value,
+                          solutionExplanation: e.target.value,
                         }))
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-[#001528] border border-slate-700/60 text-xs text-white focus:outline-none focus:border-[#626ee3]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#04111f]/90 border border-white/[0.08] text-xs text-slate-100 leading-relaxed focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all"
                     />
                   </label>
+
                   <label className="block space-y-1.5">
                     <span className="text-xs font-semibold text-slate-300">
-                      Solution Time
+                      Solution Implementation ({editorLang})
                     </span>
-                    <input
-                      type="text"
-                      value={draft.solutionTime}
-                      onChange={(e) =>
-                        setDraft((prev) => ({
-                          ...prev,
-                          solutionTime: e.target.value,
-                        }))
-                      }
-                      className="w-full px-3 py-2 rounded-lg bg-[#001528] border border-slate-700/60 text-xs font-mono text-white focus:outline-none focus:border-[#626ee3]"
-                    />
-                  </label>
-                  <label className="block space-y-1.5">
-                    <span className="text-xs font-semibold text-slate-300">
-                      Solution Space
-                    </span>
-                    <input
-                      type="text"
-                      value={draft.solutionSpace}
-                      onChange={(e) =>
-                        setDraft((prev) => ({
-                          ...prev,
-                          solutionSpace: e.target.value,
-                        }))
-                      }
-                      className="w-full px-3 py-2 rounded-lg bg-[#001528] border border-slate-700/60 text-xs font-mono text-white focus:outline-none focus:border-[#626ee3]"
+                    <textarea
+                      rows={10}
+                      spellCheck={false}
+                      value={currentSolutionCode}
+                      onChange={(e) => setCurrentSolutionCode(e.target.value)}
+                      className={codeTextareaClass}
                     />
                   </label>
                 </div>
-
-                <label className="block space-y-1.5">
-                  <span className="text-xs font-semibold text-slate-300">
-                    Solution Explanation
-                  </span>
-                  <textarea
-                    rows={3}
-                    value={draft.solutionExplanation}
-                    onChange={(e) =>
-                      setDraft((prev) => ({
-                        ...prev,
-                        solutionExplanation: e.target.value,
-                      }))
-                    }
-                    className="w-full px-3.5 py-2 rounded-lg bg-[#001528] border border-slate-700/60 text-xs text-slate-100 leading-relaxed focus:outline-none focus:border-[#626ee3]"
-                  />
-                </label>
-
-                {/* Reference Solution Code */}
-                <label className="block space-y-1.5">
-                  <span className="text-xs font-semibold text-slate-300">
-                    Reference Solution ({editorLang})
-                  </span>
-                  <textarea
-                    rows={10}
-                    spellCheck={false}
-                    value={currentSolutionCode}
-                    onChange={(e) => setCurrentSolutionCode(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl bg-[#001528] border border-slate-700/60 text-xs sm:text-sm font-mono text-slate-100 leading-relaxed focus:outline-none focus:border-[#626ee3]"
-                  />
-                </label>
               </div>
             )}
 
             {activeTab === 'tests' && (
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/[0.07]">
                   <p className="text-xs text-slate-300">
                     Each test case input must be a JSON object whose keys match{' '}
-                    <code className="font-mono text-[#a5b4fc]">
+                    <code className="px-1.5 py-0.5 rounded bg-[#04111f] border border-white/[0.08] font-mono text-indigo-300">
                       {draft.parameterNamesText || 'parameterNames'}
                     </code>
                     .
@@ -1310,15 +1407,15 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                   <button
                     type="button"
                     onClick={addTestCase}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-white bg-[#626ee3] hover:bg-[#7480f0] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-b from-indigo-500 to-[#5661d6] hover:from-indigo-400 hover:to-[#626ee3] border border-indigo-300/25 shadow-[0_6px_18px_-6px_rgba(99,102,241,0.6),inset_0_1px_0_rgba(255,255,255,0.2)] active:scale-[0.98] transition-all cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    Add Test Case
+                    <span>Add Test Case</span>
                   </button>
                 </div>
 
                 {draft.testCases.length === 0 ? (
-                  <div className="bg-[#001528]/60 border border-dashed border-slate-700/60 rounded-xl p-8 text-center text-xs text-slate-400">
+                  <div className="bg-[#04111f]/60 border border-dashed border-white/[0.12] rounded-2xl p-10 text-center text-xs text-slate-400">
                     No test cases yet. Click &ldquo;Add Test Case&rdquo; to add
                     executable tests.
                   </div>
@@ -1330,18 +1427,23 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                       return (
                         <div
                           key={tc.id}
-                          className="bg-[#001528]/80 border border-slate-700/60 rounded-xl p-4 space-y-3"
+                          className="bg-[#04111f]/70 border border-white/[0.08] rounded-2xl p-4 space-y-3.5"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-3">
-                            <input
-                              type="text"
-                              value={tc.name}
-                              onChange={(e) =>
-                                updateTestCase(idx, { name: e.target.value })
-                              }
-                              placeholder={`Test Case ${idx + 1}`}
-                              className="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg bg-[#02203c] border border-slate-700/60 text-xs font-semibold text-white focus:outline-none focus:border-[#626ee3]"
-                            />
+                            <div className="flex items-center gap-2.5 flex-1 min-w-[200px]">
+                              <span className="w-6 h-6 rounded-md bg-indigo-500/12 border border-indigo-400/25 text-[11px] font-mono font-bold text-indigo-300 tabular-nums flex items-center justify-center shrink-0">
+                                {idx + 1}
+                              </span>
+                              <input
+                                type="text"
+                                value={tc.name}
+                                onChange={(e) =>
+                                  updateTestCase(idx, { name: e.target.value })
+                                }
+                                placeholder={`Test Case ${idx + 1}`}
+                                className="flex-1 px-3 py-1.5 rounded-lg bg-[#030e1a] border border-white/[0.08] text-xs font-semibold text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                              />
+                            </div>
 
                             <div className="flex items-center gap-3">
                               <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
@@ -1353,9 +1455,9 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                                       isHidden: e.target.checked,
                                     })
                                   }
-                                  className="rounded border-slate-600 accent-[#626ee3]"
+                                  className="rounded border-white/20 accent-indigo-500"
                                 />
-                                Hidden Test
+                                <span>Hidden Test</span>
                               </label>
 
                               <button
@@ -1369,14 +1471,14 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                             </div>
                           </div>
 
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            <div className="space-y-1">
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                            <div className="space-y-1.5">
                               <div className="flex items-center justify-between">
-                                <span className="text-[11px] font-semibold text-slate-400">
+                                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                                   Input (JSON Object)
                                 </span>
                                 {!inCheck.ok && (
-                                  <span className="text-[10px] text-rose-400">
+                                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">
                                     Invalid JSON
                                   </span>
                                 )}
@@ -1390,21 +1492,21 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                                     inputJson: e.target.value,
                                   })
                                 }
-                                className={`w-full px-3 py-2 rounded-lg bg-[#02203c] border text-xs font-mono text-slate-100 focus:outline-none ${
+                                className={`w-full px-3 py-2.5 rounded-xl bg-[#030e1a] border text-xs font-mono text-slate-100 focus:outline-none focus:ring-2 transition-all ${
                                   inCheck.ok
-                                    ? 'border-slate-700/60 focus:border-[#626ee3]'
-                                    : 'border-rose-500/70'
+                                    ? 'border-white/[0.08] focus:border-indigo-400/60 focus:ring-indigo-500/20'
+                                    : 'border-rose-500/60 focus:border-rose-400 focus:ring-rose-500/20'
                                 }`}
                               />
                             </div>
 
-                            <div className="space-y-1">
+                            <div className="space-y-1.5">
                               <div className="flex items-center justify-between">
-                                <span className="text-[11px] font-semibold text-slate-400">
+                                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                                   Expected Output (JSON)
                                 </span>
                                 {!expCheck.ok && (
-                                  <span className="text-[10px] text-rose-400">
+                                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">
                                     Invalid JSON
                                   </span>
                                 )}
@@ -1418,10 +1520,10 @@ export const QuestionStudio: React.FC<QuestionStudioProps> = ({
                                     expectedJson: e.target.value,
                                   })
                                 }
-                                className={`w-full px-3 py-2 rounded-lg bg-[#02203c] border text-xs font-mono text-slate-100 focus:outline-none ${
+                                className={`w-full px-3 py-2.5 rounded-xl bg-[#030e1a] border text-xs font-mono text-slate-100 focus:outline-none focus:ring-2 transition-all ${
                                   expCheck.ok
-                                    ? 'border-slate-700/60 focus:border-[#626ee3]'
-                                    : 'border-rose-500/70'
+                                    ? 'border-white/[0.08] focus:border-indigo-400/60 focus:ring-indigo-500/20'
+                                    : 'border-rose-500/60 focus:border-rose-400 focus:ring-rose-500/20'
                                 }`}
                               />
                             </div>

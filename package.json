@@ -8,7 +8,8 @@
     "dev:client": "vite",
     "dev:server": "tsx watch server/index.ts",
     "build": "tsc -b && vite build",
-    "start": "NODE_ENV=production tsx server/index.ts",
+    "start": "node server/prod.mjs",
+    "start:full": "NODE_ENV=production tsx server/index.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

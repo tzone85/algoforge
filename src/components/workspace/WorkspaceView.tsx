@@ -312,43 +312,43 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
 
   return (
     <div
-      className={`flex flex-col h-full bg-[#02203c] text-slate-100 overflow-hidden ${
+      className={`flex flex-col h-full bg-[#04111f] text-slate-100 overflow-hidden ${
         activeDrag ? 'select-none' : ''
       }`}
     >
       {/* Top Sub-Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#001528] border-b border-slate-700/60 shrink-0">
-        {/* Left: Back + Prev/Next + Question Title & Status */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 bg-[#04111f]/90 backdrop-blur-xl border-b border-white/[0.08] shrink-0">
+        {/* Left: Breadcrumb (Questions / Category / Title) + Prev/Next */}
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
             onClick={onBack}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#15314b] hover:bg-[#1c3d5c] border border-slate-600/50 text-xs font-medium text-slate-200 hover:text-white transition-colors cursor-pointer shrink-0"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#08192b] hover:bg-[#0e253d] border border-white/[0.08] hover:border-white/[0.15] text-xs font-medium text-slate-300 hover:text-white transition-all cursor-pointer shrink-0"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="w-3.5 h-3.5 text-slate-400" />
             <span className="hidden sm:inline">Questions</span>
           </button>
 
-          {/* Prev / Next Nav */}
-          <div className="flex items-center rounded-md bg-[#15314b] border border-slate-600/50 overflow-hidden shrink-0">
+          {/* Sleek Prev / Next Pill Controls */}
+          <div className="flex items-center rounded-full bg-[#08192b] border border-white/[0.08] p-0.5 shrink-0">
             <button
               type="button"
               disabled={!prevQuestion}
               onClick={() => prevQuestion && onSelectQuestion(prevQuestion.id)}
-              className="p-1.5 text-slate-300 hover:text-white hover:bg-[#1c3d5c] disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="p-1 rounded-full text-slate-300 hover:text-white hover:bg-white/[0.08] disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors cursor-pointer"
               title={prevQuestion ? `Previous: ${prevQuestion.title}` : 'No previous question'}
               aria-label="Previous question"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
-            <span className="px-2 text-[11px] font-mono text-slate-400 border-x border-slate-700/60 select-none">
+            <span className="px-2 text-[11px] font-mono tabular-nums text-slate-400 select-none">
               {currentIndex >= 0 ? `${currentIndex + 1}/${allQuestions.length}` : '—'}
             </span>
             <button
               type="button"
               disabled={!nextQuestion}
               onClick={() => nextQuestion && onSelectQuestion(nextQuestion.id)}
-              className="p-1.5 text-slate-300 hover:text-white hover:bg-[#1c3d5c] disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="p-1 rounded-full text-slate-300 hover:text-white hover:bg-white/[0.08] disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors cursor-pointer"
               title={nextQuestion ? `Next: ${nextQuestion.title}` : 'No next question'}
               aria-label="Next question"
             >
@@ -356,8 +356,14 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
             </button>
           </div>
 
-          {/* Question Title + Status Toggle */}
-          <div className="flex items-center gap-2 min-w-0 ml-1">
+          {/* Breadcrumb: Category / Status + Title */}
+          <div className="flex items-center gap-1.5 min-w-0 ml-0.5">
+            <span className="hidden md:inline text-slate-600 text-xs select-none">/</span>
+            <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded-md bg-white/[0.03] border border-white/[0.06] text-[11px] font-medium text-slate-400 truncate max-w-[140px]">
+              {question.category}
+            </span>
+            <span className="hidden md:inline text-slate-600 text-xs select-none">/</span>
+
             <button
               type="button"
               onClick={handleCycleStatus}
@@ -366,54 +372,54 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                   ? 'Marked Completed (click to reset)'
                   : 'Mark as Completed'
               }
-              className="flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-[#15314b] transition-colors cursor-pointer shrink-0"
+              className="flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-white/[0.05] border border-transparent hover:border-white/[0.08] transition-all cursor-pointer min-w-0"
             >
               {progress.status === 'completed' ? (
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 drop-shadow-[0_0_6px_rgba(52,211,153,0.45)] shrink-0" />
               ) : progress.status === 'in_progress' ? (
-                <Clock className="w-4 h-4 text-amber-400" />
+                <Clock className="w-4 h-4 text-amber-400 shrink-0" />
               ) : (
-                <Circle className="w-4 h-4 text-slate-500" />
+                <Circle className="w-4 h-4 text-slate-500 shrink-0" />
               )}
-              <span className="text-xs font-semibold text-white truncate max-w-[180px] sm:max-w-[280px] md:max-w-[380px]">
+              <span className="text-xs font-semibold text-white tracking-tight truncate max-w-[170px] sm:max-w-[260px] md:max-w-[340px]">
                 {question.title}
               </span>
             </button>
           </div>
         </div>
 
-        {/* Right: Layout Mode Toggle */}
+        {/* Right: Segmented 4-Pane / Split Toggle */}
         <div className="flex items-center gap-2 shrink-0">
           <div
-            className="flex items-center p-0.5 rounded-md bg-[#02203c] border border-slate-700/70"
+            className="flex items-center p-0.5 rounded-lg bg-[#08192b] border border-white/[0.08]"
             role="group"
             aria-label="Workspace layout mode"
           >
             <button
               type="button"
               onClick={() => onChangeLayout('quad')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition-all cursor-pointer ${
                 layoutMode === 'quad'
-                  ? 'bg-[#626ee3] text-white shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-indigo-500/20 text-indigo-200 border border-indigo-400/35 shadow-[0_0_12px_rgba(99,102,241,0.22)]'
+                  : 'border border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
               }`}
               title="4-Pane Quad Layout"
             >
               <LayoutGrid className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">4-Pane Quad</span>
+              <span className="hidden md:inline">4-Pane</span>
             </button>
             <button
               type="button"
               onClick={() => onChangeLayout('split')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition-all cursor-pointer ${
                 layoutMode === 'split'
-                  ? 'bg-[#626ee3] text-white shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-indigo-500/20 text-indigo-200 border border-indigo-400/35 shadow-[0_0_12px_rgba(99,102,241,0.22)]'
+                  : 'border border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
               }`}
               title="2-Column Split Layout"
             >
               <Columns2 className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">2-Column Split</span>
+              <span className="hidden md:inline">Split</span>
             </button>
           </div>
         </div>
@@ -425,7 +431,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
       {/* Main Resizable Workspace Area */}
       <div
         ref={containerRef}
-        className="flex-1 flex flex-col lg:flex-row overflow-hidden p-1.5 gap-0 bg-[#02203c]"
+        className="flex-1 flex flex-col lg:flex-row overflow-hidden p-2 gap-0 bg-[#04111f]"
       >
         {/* Left Column */}
         <div
@@ -441,7 +447,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
             <>
               {/* Top-Left: PromptPane */}
               <div
-                className="overflow-hidden rounded-lg border border-slate-700/60 shadow-sm min-h-0"
+                className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#08192b] shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)] min-h-0"
                 style={{
                   flexBasis: `${leftRowSplit}%`,
                   flexGrow: 0,
@@ -465,21 +471,23 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                   e.preventDefault();
                   setActiveDrag('leftRow');
                 }}
-                className={`h-2 flex items-center justify-center cursor-row-resize shrink-0 group ${
-                  activeDrag === 'leftRow' ? 'bg-[#626ee3]/20' : ''
+                className={`h-2.5 my-0.5 rounded-full flex items-center justify-center cursor-row-resize shrink-0 group transition-all hover:bg-indigo-500/40 active:bg-indigo-500/70 ${
+                  activeDrag === 'leftRow'
+                    ? 'bg-indigo-500/70 shadow-[0_0_14px_rgba(99,102,241,0.6)]'
+                    : ''
                 }`}
               >
                 <div
-                  className={`h-1 w-12 rounded-full transition-colors ${
+                  className={`h-[3px] w-12 rounded-full transition-all ${
                     activeDrag === 'leftRow'
-                      ? 'bg-[#626ee3]'
-                      : 'bg-slate-700/80 group-hover:bg-[#626ee3]'
+                      ? 'bg-indigo-200 shadow-[0_0_10px_rgba(129,140,248,0.9)]'
+                      : 'bg-white/[0.14] group-hover:bg-indigo-300 group-hover:shadow-[0_0_8px_rgba(129,140,248,0.75)]'
                   }`}
                 />
               </div>
 
               {/* Bottom-Left: TestsPane */}
-              <div className="flex-1 overflow-hidden rounded-lg border border-slate-700/60 shadow-sm min-h-0">
+              <div className="flex-1 overflow-hidden rounded-xl border border-white/[0.08] bg-[#08192b] shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)] min-h-0">
                 <TestsPane
                   question={question}
                   customTests={customTests}
@@ -491,7 +499,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
             </>
           ) : (
             /* 2-Column Split: Full-height PromptPane */
-            <div className="flex-1 overflow-hidden rounded-lg border border-slate-700/60 shadow-sm min-h-0">
+            <div className="flex-1 overflow-hidden rounded-xl border border-white/[0.08] bg-[#08192b] shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)] min-h-0">
               <PromptPane
                 question={question}
                 progress={progress}
@@ -511,15 +519,17 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
             e.preventDefault();
             setActiveDrag('col');
           }}
-          className={`hidden lg:flex w-2 items-center justify-center cursor-col-resize shrink-0 group ${
-            activeDrag === 'col' ? 'bg-[#626ee3]/20' : ''
+          className={`hidden lg:flex w-2.5 mx-0.5 rounded-full items-center justify-center cursor-col-resize shrink-0 group transition-all hover:bg-indigo-500/40 active:bg-indigo-500/70 ${
+            activeDrag === 'col'
+              ? 'bg-indigo-500/70 shadow-[0_0_14px_rgba(99,102,241,0.6)]'
+              : ''
           }`}
         >
           <div
-            className={`w-1 h-12 rounded-full transition-colors ${
+            className={`w-[3px] h-12 rounded-full transition-all ${
               activeDrag === 'col'
-                ? 'bg-[#626ee3]'
-                : 'bg-slate-700/80 group-hover:bg-[#626ee3]'
+                ? 'bg-indigo-200 shadow-[0_0_10px_rgba(129,140,248,0.9)]'
+                : 'bg-white/[0.14] group-hover:bg-indigo-300 group-hover:shadow-[0_0_8px_rgba(129,140,248,0.75)]'
             }`}
           />
         </div>
@@ -527,11 +537,11 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
         {/* Right Column */}
         <div
           ref={rightColRef}
-          className="flex-1 flex flex-col overflow-hidden min-w-0 min-h-0 mt-1.5 lg:mt-0"
+          className="flex-1 flex flex-col overflow-hidden min-w-0 min-h-0 mt-2 lg:mt-0"
         >
           {/* Top-Right: EditorPane */}
           <div
-            className="overflow-hidden rounded-lg border border-slate-700/60 shadow-sm min-h-0"
+            className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#051322] shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)] min-h-0"
             style={{
               flexBasis: `${rightRowSplit}%`,
               flexGrow: 0,
@@ -561,21 +571,23 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
               e.preventDefault();
               setActiveDrag('rightRow');
             }}
-            className={`h-2 flex items-center justify-center cursor-row-resize shrink-0 group ${
-              activeDrag === 'rightRow' ? 'bg-[#626ee3]/20' : ''
+            className={`h-2.5 my-0.5 rounded-full flex items-center justify-center cursor-row-resize shrink-0 group transition-all hover:bg-indigo-500/40 active:bg-indigo-500/70 ${
+              activeDrag === 'rightRow'
+                ? 'bg-indigo-500/70 shadow-[0_0_14px_rgba(99,102,241,0.6)]'
+                : ''
             }`}
           >
             <div
-              className={`h-1 w-12 rounded-full transition-colors ${
+              className={`h-[3px] w-12 rounded-full transition-all ${
                 activeDrag === 'rightRow'
-                  ? 'bg-[#626ee3]'
-                  : 'bg-slate-700/80 group-hover:bg-[#626ee3]'
+                  ? 'bg-indigo-200 shadow-[0_0_10px_rgba(129,140,248,0.9)]'
+                  : 'bg-white/[0.14] group-hover:bg-indigo-300 group-hover:shadow-[0_0_8px_rgba(129,140,248,0.75)]'
               }`}
             />
           </div>
 
           {/* Bottom-Right: OutputPane (Quad) or Tabbed Tests/Output (Split) */}
-          <div className="flex-1 flex flex-col overflow-hidden rounded-lg border border-slate-700/60 shadow-sm min-h-0">
+          <div className="flex-1 flex flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-[#08192b] shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)] min-h-0">
             {layoutMode === 'quad' ? (
               <OutputPane
                 response={runResponse}
@@ -583,37 +595,37 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                 runningMode={runningMode}
               />
             ) : (
-              <div className="flex flex-col h-full overflow-hidden bg-[#15314b]">
-                <div className="flex items-center gap-1 px-2 pt-1.5 bg-[#001528] border-b border-slate-700/60 shrink-0">
+              <div className="flex flex-col h-full overflow-hidden bg-[#08192b]">
+                <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-[#061526] border-b border-white/[0.08] shrink-0">
                   <button
                     type="button"
                     onClick={() => setSplitBottomTab('tests')}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-t-md text-xs font-medium transition-colors cursor-pointer ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                       splitBottomTab === 'tests'
-                        ? 'bg-[#15314b] text-white border-t border-x border-slate-700/70'
-                        : 'text-slate-400 hover:text-slate-200'
+                        ? 'bg-indigo-500/15 text-white border border-indigo-400/35 shadow-[0_0_12px_rgba(99,102,241,0.18)]'
+                        : 'border border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
                     }`}
                   >
-                    <FlaskConical className="w-3.5 h-3.5 text-[#626ee3]" />
+                    <FlaskConical className="w-3.5 h-3.5 text-indigo-400" />
                     <span>Tests</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setSplitBottomTab('output')}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-t-md text-xs font-medium transition-colors cursor-pointer ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                       splitBottomTab === 'output'
-                        ? 'bg-[#15314b] text-white border-t border-x border-slate-700/70'
-                        : 'text-slate-400 hover:text-slate-200'
+                        ? 'bg-indigo-500/15 text-white border border-indigo-400/35 shadow-[0_0_12px_rgba(99,102,241,0.18)]'
+                        : 'border border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
                     }`}
                   >
                     <Terminal className="w-3.5 h-3.5 text-emerald-400" />
                     <span>Output</span>
                     {runResponse && (
                       <span
-                        className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-mono ${
+                        className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-mono tabular-nums ${
                           runResponse.passedAll
-                            ? 'bg-emerald-500/20 text-emerald-300'
-                            : 'bg-rose-500/20 text-rose-300'
+                            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
+                            : 'bg-rose-500/20 text-rose-300 border border-rose-400/30'
                         }`}
                       >
                         {runResponse.passedCount}/{runResponse.totalCount}

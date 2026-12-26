@@ -144,11 +144,11 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
 
   return (
     <div
-      className="flex flex-col h-full bg-[#001528] text-slate-100 overflow-hidden"
+      className="flex flex-col h-full bg-[#051322] text-slate-100 overflow-hidden"
       onKeyDownCapture={handleKeyDownCapture}
     >
       {/* Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#02203c] border-b border-slate-700/60 shrink-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#061526] border-b border-white/[0.08] shrink-0">
         {/* Left Controls: Language, Font Size, Reset */}
         <div className="flex items-center gap-2">
           {/* Custom Language Dropdown */}
@@ -156,20 +156,27 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
             <button
               type="button"
               onClick={() => setLangMenuOpen((o) => !o)}
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded-md bg-[#15314b] hover:bg-[#1c3d5c] border border-slate-600/60 text-xs font-medium text-slate-100 transition-colors cursor-pointer"
+              className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#0a1d32] hover:bg-[#0e253d] border border-white/[0.08] hover:border-white/[0.16] text-xs font-medium text-slate-100 transition-all cursor-pointer"
               title="Select programming language"
             >
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  currentLangOption.liveExecutable ? 'bg-emerald-400' : 'bg-slate-500'
+              {currentLangOption.liveExecutable ? (
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.7)]" />
+                </span>
+              ) : (
+                <span className="w-2 h-2 rounded-full bg-slate-500" />
+              )}
+              <span>{currentLangOption.label}</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 text-slate-400 transition-transform ${
+                  langMenuOpen ? 'rotate-180' : ''
                 }`}
               />
-              <span>{currentLangOption.label}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
             </button>
 
             {langMenuOpen && (
-              <div className="absolute left-0 top-full mt-1 w-48 rounded-lg bg-[#02203c] border border-slate-600/70 shadow-xl py-1 z-30">
+              <div className="absolute left-0 top-full mt-1.5 w-52 rounded-xl bg-[#08192b]/95 backdrop-blur-xl border border-white/[0.12] shadow-[0_16px_40px_rgba(0,0,0,0.65)] py-1.5 z-30">
                 {LANGUAGE_OPTIONS.map((opt) => {
                   const selected = opt.id === language;
                   return (
@@ -182,19 +189,27 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
                       }}
                       className={`w-full flex items-center justify-between px-3 py-1.5 text-xs transition-colors cursor-pointer ${
                         selected
-                          ? 'bg-[#626ee3]/25 text-white font-semibold'
-                          : 'text-slate-300 hover:bg-[#15314b] hover:text-white'
+                          ? 'bg-indigo-500/20 text-white font-semibold'
+                          : 'text-slate-300 hover:bg-white/[0.05] hover:text-white'
                       }`}
                     >
                       <span className="flex items-center gap-2">
                         <span
                           className={`w-2 h-2 rounded-full ${
-                            opt.liveExecutable ? 'bg-emerald-400' : 'bg-slate-500'
+                            opt.liveExecutable
+                              ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.6)]'
+                              : 'bg-slate-500'
                           }`}
                         />
                         {opt.label}
                       </span>
-                      <span className="text-[10px] text-slate-400">
+                      <span
+                        className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
+                          opt.liveExecutable
+                            ? 'bg-emerald-500/15 text-emerald-300'
+                            : 'bg-white/[0.05] text-slate-400'
+                        }`}
+                      >
                         {opt.liveExecutable ? 'Live' : 'Ref'}
                       </span>
                     </button>
@@ -205,11 +220,11 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
           </div>
 
           {/* Font Size Controls */}
-          <div className="flex items-center rounded-md bg-[#15314b] border border-slate-600/50 overflow-hidden">
+          <div className="flex items-center rounded-lg bg-[#0a1d32] border border-white/[0.08] overflow-hidden">
             <button
               type="button"
               onClick={() => onChangeFontSize(Math.max(11, fontSize - 1))}
-              className="px-2 py-1.5 text-xs text-slate-300 hover:text-white hover:bg-[#1c3d5c] transition-colors cursor-pointer"
+              className="px-2 py-1.5 text-xs text-slate-300 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
               title="Decrease font size (A-)"
               aria-label="Decrease font size"
             >
@@ -217,13 +232,13 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
                 A<Minus className="w-2.5 h-2.5" />
               </span>
             </button>
-            <span className="px-1.5 text-[11px] font-mono text-slate-400 select-none border-x border-slate-700/60">
+            <span className="px-1.5 text-[11px] font-mono tabular-nums text-slate-400 select-none border-x border-white/[0.06]">
               {fontSize}
             </span>
             <button
               type="button"
               onClick={() => onChangeFontSize(Math.min(24, fontSize + 1))}
-              className="px-2 py-1.5 text-xs text-slate-300 hover:text-white hover:bg-[#1c3d5c] transition-colors cursor-pointer"
+              className="px-2 py-1.5 text-xs text-slate-300 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
               title="Increase font size (A+)"
               aria-label="Increase font size"
             >
@@ -237,10 +252,10 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
           <button
             type="button"
             onClick={handleResetClick}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer ${
               confirmReset
-                ? 'bg-rose-500/20 border-rose-500/50 text-rose-200 hover:bg-rose-500/30'
-                : 'bg-[#15314b] border-slate-600/50 text-slate-300 hover:text-white hover:bg-[#1c3d5c]'
+                ? 'bg-rose-500/20 border-rose-400/45 text-rose-200 hover:bg-rose-500/30 shadow-[0_0_12px_rgba(244,63,94,0.18)]'
+                : 'bg-[#0a1d32] border-white/[0.08] text-slate-300 hover:text-white hover:bg-[#0e253d] hover:border-white/[0.15]'
             }`}
             title="Reset code to starter template"
           >
@@ -251,18 +266,24 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
 
         {/* Right Controls: Interview Timer, Run, Submit */}
         <div className="flex items-center gap-2">
-          {/* Interview Timer */}
-          <div className="flex items-center gap-1 rounded-md bg-[#001528] border border-slate-700/70 px-2 py-1">
+          {/* Compact tabular-nums Stopwatch Pill */}
+          <div
+            className={`flex items-center gap-1 rounded-full bg-[#04111f] border px-2.5 py-1 transition-all ${
+              timerRunning
+                ? 'border-emerald-400/35 shadow-[0_0_14px_rgba(16,185,129,0.14)]'
+                : 'border-white/[0.08]'
+            }`}
+          >
             <Timer
               className={`w-3.5 h-3.5 ${timerRunning ? 'text-emerald-400' : 'text-slate-400'}`}
             />
-            <span className="font-mono text-xs text-slate-200 min-w-[42px] text-center">
+            <span className="font-mono text-xs tabular-nums text-slate-200 min-w-[42px] text-center">
               {formatStopwatch(timerSeconds)}
             </span>
             <button
               type="button"
               onClick={() => setTimerRunning((r) => !r)}
-              className="p-1 rounded hover:bg-[#15314b] text-slate-300 hover:text-white transition-colors cursor-pointer"
+              className="p-1 rounded-full hover:bg-white/[0.08] text-slate-300 hover:text-white transition-colors cursor-pointer"
               title={timerRunning ? 'Pause timer' : 'Start interview timer'}
             >
               {timerRunning ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
@@ -273,19 +294,19 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
                 setTimerRunning(false);
                 setTimerSeconds(0);
               }}
-              className="p-1 rounded hover:bg-[#15314b] text-slate-400 hover:text-white transition-colors cursor-pointer"
+              className="p-1 rounded-full hover:bg-white/[0.08] text-slate-400 hover:text-white transition-colors cursor-pointer"
               title="Reset timer"
             >
               <RotateCcw className="w-3 h-3" />
             </button>
           </div>
 
-          {/* Run Code */}
+          {/* Elevated Run Button */}
           <button
             type="button"
             disabled={isRunning}
             onClick={onRun}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#15314b] hover:bg-[#1c3d5c] border border-slate-500/50 text-xs font-semibold text-white disabled:opacity-50 transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0e253d] hover:bg-[#143252] border border-white/[0.12] hover:border-white/[0.2] text-xs font-semibold text-white shadow-sm disabled:opacity-50 transition-all cursor-pointer"
             title="Run sample & custom tests (Ctrl/Cmd + Enter)"
           >
             {isRunning && runningMode === 'run' ? (
@@ -293,18 +314,18 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
             ) : (
               <Play className="w-3.5 h-3.5 text-emerald-400" />
             )}
-            <span>Run Code</span>
-            <kbd className="hidden lg:inline-block ml-0.5 px-1 py-0.5 rounded bg-[#001528] text-[10px] font-mono text-slate-400 border border-slate-700">
+            <span>Run</span>
+            <kbd className="hidden lg:inline-block ml-0.5 px-1.5 py-0.5 rounded bg-[#04111f] text-[10px] font-mono text-slate-400 border border-white/[0.1]">
               ⌘↵
             </kbd>
           </button>
 
-          {/* Submit Code */}
+          {/* Gradient Submit Button */}
           <button
             type="button"
             disabled={isRunning}
             onClick={onSubmit}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#626ee3] hover:bg-[#7480f0] text-xs font-semibold text-white shadow-sm shadow-[#626ee3]/30 disabled:opacity-50 transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-indigo-500 via-indigo-500 to-sky-500 hover:from-indigo-400 hover:via-indigo-400 hover:to-sky-400 border border-indigo-300/25 text-xs font-semibold text-white shadow-[0_0_18px_rgba(99,102,241,0.35)] hover:shadow-[0_0_24px_rgba(99,102,241,0.5)] disabled:opacity-50 transition-all cursor-pointer"
             title="Submit against all test cases (Ctrl/Cmd + Shift + Enter)"
           >
             {isRunning && runningMode === 'submit' ? (
@@ -312,14 +333,14 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
             ) : (
               <Send className="w-3.5 h-3.5" />
             )}
-            <span>Submit Code</span>
+            <span>Submit</span>
           </button>
         </div>
       </div>
 
       {/* Non-executable language banner */}
       {!currentLangOption.liveExecutable && (
-        <div className="px-3 py-1.5 bg-amber-500/10 border-b border-amber-500/20 text-[11px] text-amber-200/90 flex items-center justify-between shrink-0">
+        <div className="px-3.5 py-1.5 bg-amber-500/[0.08] border-b border-amber-400/20 text-[11px] text-amber-200/90 flex items-center justify-between shrink-0">
           <span>
             {currentLangOption.label} is available for syntax-highlighted practice. Switch to{' '}
             <strong className="text-emerald-300">JavaScript</strong>,{' '}
@@ -331,7 +352,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
 
       {/* CodeMirror Editor */}
       <div
-        className="flex-1 overflow-hidden relative"
+        className="flex-1 overflow-hidden relative bg-[#051322]"
         style={{ fontSize: `${fontSize}px` }}
       >
         <CodeMirror

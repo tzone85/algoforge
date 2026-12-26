@@ -36,31 +36,46 @@ export interface AssessmentBannerProps {
 
 const ASSESSMENT_DIFFICULTY_STYLES: Record<
   Assessment['difficulty'],
-  { text: string; bg: string; border: string; accent: string }
+  {
+    text: string;
+    bg: string;
+    border: string;
+    topGlow: string;
+    dot: string;
+    ringStroke: string;
+  }
 > = {
   Beginner: {
     text: 'text-emerald-300',
-    bg: 'bg-emerald-500/15',
-    border: 'border-emerald-500/35',
-    accent: 'from-emerald-500/20 to-transparent',
+    bg: 'bg-emerald-500/12',
+    border: 'border-emerald-500/25',
+    topGlow: 'from-emerald-400/75 via-teal-400/35 to-transparent',
+    dot: 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]',
+    ringStroke: '#34d399',
   },
   Intermediate: {
     text: 'text-sky-300',
-    bg: 'bg-sky-500/15',
-    border: 'border-sky-500/35',
-    accent: 'from-sky-500/20 to-transparent',
+    bg: 'bg-sky-500/12',
+    border: 'border-sky-500/25',
+    topGlow: 'from-sky-400/75 via-indigo-400/35 to-transparent',
+    dot: 'bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.75)]',
+    ringStroke: '#38bdf8',
   },
   Advanced: {
     text: 'text-rose-300',
-    bg: 'bg-rose-500/15',
-    border: 'border-rose-500/35',
-    accent: 'from-rose-500/20 to-transparent',
+    bg: 'bg-rose-500/12',
+    border: 'border-rose-500/25',
+    topGlow: 'from-rose-400/75 via-orange-400/35 to-transparent',
+    dot: 'bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.75)]',
+    ringStroke: '#fb7185',
   },
   'Onsite Simulation': {
     text: 'text-violet-300',
-    bg: 'bg-violet-500/15',
-    border: 'border-violet-500/35',
-    accent: 'from-violet-500/20 to-transparent',
+    bg: 'bg-violet-500/12',
+    border: 'border-violet-500/25',
+    topGlow: 'from-violet-400/75 via-fuchsia-400/35 to-transparent',
+    dot: 'bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.75)]',
+    ringStroke: '#a78bfa',
   },
 };
 
@@ -120,30 +135,32 @@ export const AssessmentBanner: React.FC<AssessmentBannerProps> = ({
   const isWarning = remainingSec > 120 && remainingSec <= 600;
 
   return (
-    <div className="w-full bg-[#091d34] border-b border-[#626ee3]/45 px-4 py-2 flex flex-wrap items-center justify-between gap-3">
+    <div className="w-full bg-[#04111f]/95 backdrop-blur-md border-b border-white/[0.08] px-4 py-2 flex flex-wrap items-center justify-between gap-3 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.75)]">
       {/* Left: Assessment Title & Live Countdown */}
-      <div className="flex items-center gap-3">
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-[#626ee3]/20 text-[#a5b4fc] border border-[#626ee3]/40">
-          <Timer className="w-3.5 h-3.5" />
-          {assessment.title}
+      <div className="flex items-center gap-2.5">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide px-2.5 py-1 rounded-lg bg-indigo-500/12 text-indigo-200 border border-indigo-400/25">
+          <Timer className="w-3.5 h-3.5 text-indigo-300" />
+          <span>{assessment.title}</span>
         </span>
 
         <div
-          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-mono text-sm font-bold border ${
+          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-mono text-xs font-bold tabular-nums border ${
             isCritical
-              ? 'bg-rose-500/20 text-rose-300 border-rose-500/50 animate-pulse'
+              ? 'bg-rose-500/15 text-rose-300 border-rose-500/45 animate-pulse shadow-[0_0_12px_rgba(244,63,94,0.25)]'
               : isWarning
-                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                : 'bg-[#001528] text-slate-100 border-slate-700/60'
+                ? 'bg-amber-500/15 text-amber-300 border-amber-500/35'
+                : 'bg-[#030e1a] text-slate-100 border-white/[0.08]'
           }`}
         >
           <Clock className="w-3.5 h-3.5" />
-          {remainingSec === 0 ? "Time's Up" : formatCountdown(remainingSec)}
+          <span>
+            {remainingSec === 0 ? "Time's Up" : formatCountdown(remainingSec)}
+          </span>
         </div>
       </div>
 
       {/* Center: Question Switcher Tabs */}
-      <div className="flex items-center gap-1.5 overflow-x-auto">
+      <div className="flex items-center gap-1 p-1 rounded-xl bg-[#030e1a]/90 border border-white/[0.06] overflow-x-auto no-scrollbar">
         {assessment.questionIds.map((qId, idx) => {
           const q = questionMap.get(qId);
           const isCurrent = qId === currentQuestionId;
@@ -155,12 +172,12 @@ export const AssessmentBanner: React.FC<AssessmentBannerProps> = ({
               type="button"
               onClick={() => onSelectQuestion(qId)}
               title={q?.title ?? `Question ${idx + 1}`}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer whitespace-nowrap ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer whitespace-nowrap tabular-nums ${
                 isCurrent
-                  ? 'bg-[#626ee3] text-white border-[#818cf8] shadow-sm'
+                  ? 'bg-gradient-to-b from-indigo-500 to-[#5661d6] text-white border-indigo-300/30 shadow-[0_4px_12px_-4px_rgba(99,102,241,0.75)]'
                   : isPassed
-                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35 hover:bg-emerald-500/25'
-                    : 'bg-[#15314b] text-slate-300 border-slate-700/50 hover:text-white hover:border-slate-500'
+                    ? 'bg-emerald-500/12 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20'
+                    : 'bg-transparent text-slate-400 border-transparent hover:text-slate-100 hover:bg-white/[0.05]'
               }`}
             >
               {isPassed && (
@@ -168,7 +185,7 @@ export const AssessmentBanner: React.FC<AssessmentBannerProps> = ({
               )}
               <span>Q{idx + 1}</span>
               {q && (
-                <span className="hidden xl:inline max-w-[120px] truncate opacity-90">
+                <span className="hidden xl:inline max-w-[120px] truncate opacity-85">
                   · {q.title}
                 </span>
               )}
@@ -179,17 +196,18 @@ export const AssessmentBanner: React.FC<AssessmentBannerProps> = ({
 
       {/* Right: Progress & Finish CTA */}
       <div className="flex items-center gap-3">
-        <span className="text-xs font-mono text-slate-300 hidden sm:inline">
-          <strong className="text-white">{passedSet.size}</strong> /{' '}
-          {assessment.questionIds.length} Passed
+        <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#030e1a] border border-white/[0.08] text-xs font-mono text-slate-400 tabular-nums">
+          <strong className="text-white">{passedSet.size}</strong>
+          <span>/</span>
+          <span>{assessment.questionIds.length} Passed</span>
         </span>
         <button
           type="button"
           onClick={onFinishAssessment}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-rose-600/90 hover:bg-rose-500 transition-colors shadow-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-b from-rose-500 to-rose-600 hover:from-rose-400 hover:to-rose-500 border border-rose-300/25 shadow-[0_6px_16px_-6px_rgba(244,63,94,0.65),inset_0_1px_0_rgba(255,255,255,0.18)] transition-all active:scale-[0.98] cursor-pointer"
         >
           <Flag className="w-3.5 h-3.5" />
-          Finish Assessment
+          <span>Finish Assessment</span>
         </button>
       </div>
     </div>
@@ -247,43 +265,60 @@ export const AssessmentsView: React.FC<AssessmentsViewProps> = ({
     return Math.round(sum / bestAttemptByAssessment.size);
   }, [bestAttemptByAssessment]);
 
+  const miniRingRadius = 15;
+  const miniRingCircumference = 2 * Math.PI * miniRingRadius;
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Hero Banner */}
-      <section className="bg-gradient-to-br from-[#15314b] to-[#0a2138] border border-slate-700/50 rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-lg shadow-black/20">
-        <div className="max-w-2xl space-y-2">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#a5b4fc] bg-[#626ee3]/15 border border-[#626ee3]/35 px-3 py-1 rounded-full">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            Timed Technical Simulations
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-            Coding Interview Assessments
-          </h1>
-          <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-            Test your problem-solving speed and accuracy under realistic
-            interview time limits. Each assessment bundles curated problems with
-            a live countdown timer and automatic test-suite scoring.
-          </p>
-        </div>
+      <section className="relative overflow-hidden rounded-3xl af-card af-grid-bg p-6 sm:p-8">
+        <div className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-indigo-500/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-sky-500/10 blur-3xl" />
 
-        <div className="grid grid-cols-3 gap-3 shrink-0">
-          <div className="bg-[#001528]/85 border border-slate-700/50 rounded-xl px-4 py-3 text-center">
-            <div className="text-xl font-bold text-white">
-              {assessments.length}
+        <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="max-w-2xl space-y-2.5">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-indigo-300 bg-indigo-500/12 border border-indigo-400/25 px-3 py-1 rounded-full">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Timed Technical Simulations</span>
             </div>
-            <div className="text-[11px] text-slate-400 mt-0.5">Tracks</div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+              Coding Interview{' '}
+              <span className="bg-gradient-to-r from-indigo-300 via-sky-300 to-emerald-300 bg-clip-text text-transparent">
+                Assessments
+              </span>
+            </h1>
+            <p className="text-sm sm:text-[15px] text-slate-300/90 leading-relaxed">
+              Test your problem-solving speed and accuracy under realistic
+              interview time limits. Each assessment bundles curated problems
+              with a live countdown timer and automatic test-suite scoring.
+            </p>
           </div>
-          <div className="bg-[#001528]/85 border border-slate-700/50 rounded-xl px-4 py-3 text-center">
-            <div className="text-xl font-bold text-emerald-400">
-              {completedTracks}
+
+          <div className="grid grid-cols-3 gap-3 shrink-0">
+            <div className="bg-[#04111f]/85 border border-white/[0.08] rounded-2xl px-4 py-3.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+              <div className="text-2xl font-extrabold text-white tabular-nums">
+                {assessments.length}
+              </div>
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mt-1">
+                Tracks
+              </div>
             </div>
-            <div className="text-[11px] text-slate-400 mt-0.5">Attempted</div>
-          </div>
-          <div className="bg-[#001528]/85 border border-slate-700/50 rounded-xl px-4 py-3 text-center">
-            <div className="text-xl font-bold text-[#818cf8]">
-              {completedTracks > 0 ? `${averageBestScore}%` : '—'}
+            <div className="bg-[#04111f]/85 border border-white/[0.08] rounded-2xl px-4 py-3.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+              <div className="text-2xl font-extrabold text-emerald-400 tabular-nums">
+                {completedTracks}
+              </div>
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mt-1">
+                Attempted
+              </div>
             </div>
-            <div className="text-[11px] text-slate-400 mt-0.5">Avg Best</div>
+            <div className="bg-[#04111f]/85 border border-white/[0.08] rounded-2xl px-4 py-3.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+              <div className="text-2xl font-extrabold text-indigo-300 tabular-nums">
+                {completedTracks > 0 ? `${averageBestScore}%` : '—'}
+              </div>
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mt-1">
+                Avg Best
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -299,32 +334,39 @@ export const AssessmentsView: React.FC<AssessmentsViewProps> = ({
             new Set(includedQuestions.map((q) => q.category)),
           );
           const record = bestAttemptByAssessment.get(assessment.id);
+          const scoreOffset = record
+            ? miniRingCircumference -
+              (record.bestScore / 100) * miniRingCircumference
+            : miniRingCircumference;
 
           return (
             <div
               key={assessment.id}
-              className="relative overflow-hidden bg-[#15314b]/80 border border-slate-700/50 hover:border-[#626ee3]/70 rounded-2xl p-6 flex flex-col justify-between gap-5 transition-all shadow-md hover:shadow-lg hover:shadow-[#626ee3]/10"
+              className="relative overflow-hidden af-card af-card-hover rounded-2xl p-6 flex flex-col justify-between gap-5"
             >
+              {/* Top Difficulty Accent Line */}
               <div
-                className={`pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${style.accent}`}
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${style.topGlow}`}
               />
 
               <div className="space-y-4">
                 {/* Badges Row */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span
-                    className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${style.bg} ${style.text} ${style.border}`}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${style.bg} ${style.text} ${style.border}`}
                   >
+                    <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} />
                     {assessment.difficulty}
                   </span>
 
-                  <div className="flex items-center gap-2 text-xs font-mono text-slate-300">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#001528] border border-slate-700/50">
-                      <Clock className="w-3.5 h-3.5 text-[#818cf8]" />
+                  <div className="flex items-center gap-2 text-xs font-mono text-slate-300 tabular-nums">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#04111f]/85 border border-white/[0.08]">
+                      <Clock className="w-3.5 h-3.5 text-indigo-300" />
                       {assessment.durationMinutes} min
                     </span>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#001528] border border-slate-700/50">
-                      <Layers className="w-3.5 h-3.5 text-[#818cf8]" />
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#04111f]/85 border border-white/[0.08]">
+                      <Layers className="w-3.5 h-3.5 text-sky-300" />
                       {assessment.questionIds.length} Questions
                     </span>
                   </div>
@@ -335,17 +377,17 @@ export const AssessmentsView: React.FC<AssessmentsViewProps> = ({
                   <h2 className="text-xl font-bold text-white tracking-tight">
                     {assessment.title}
                   </h2>
-                  <p className="text-xs font-medium text-[#a5b4fc] mt-0.5">
+                  <p className="text-xs font-semibold text-indigo-300/95 mt-0.5">
                     {assessment.subtitle}
                   </p>
-                  <p className="text-sm text-slate-300 leading-relaxed mt-2.5">
+                  <p className="text-sm text-slate-300/90 leading-relaxed mt-2.5">
                     {assessment.description}
                   </p>
                 </div>
 
                 {/* Included Categories */}
                 {categories.length > 0 && (
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                       Included Topics
                     </div>
@@ -353,7 +395,7 @@ export const AssessmentsView: React.FC<AssessmentsViewProps> = ({
                       {categories.map((cat) => (
                         <span
                           key={cat}
-                          className="text-xs px-2.5 py-0.5 rounded-full bg-[#001528]/80 text-slate-300 border border-slate-700/50"
+                          className="text-[11px] font-medium px-2.5 py-0.5 rounded-md bg-white/[0.04] text-slate-300 border border-white/[0.08]"
                         >
                           {cat}
                         </span>
@@ -363,45 +405,88 @@ export const AssessmentsView: React.FC<AssessmentsViewProps> = ({
                 )}
               </div>
 
-              {/* Best Score & Action Button */}
-              <div className="space-y-4 pt-4 border-t border-slate-700/40">
-                <div className="flex items-center justify-between text-xs">
+              {/* Best Score Ring/Pill & Gradient CTA */}
+              <div className="space-y-4 pt-4 border-t border-white/[0.08]">
+                <div className="flex items-center justify-between gap-3">
                   {record ? (
                     <>
-                      <span className="inline-flex items-center gap-1.5 text-slate-300">
-                        <Trophy className="w-4 h-4 text-amber-400" />
-                        Best Score:{' '}
-                        <strong className="text-white font-mono">
-                          {record.bestScore}%
-                        </strong>
-                      </span>
-                      <span className="text-slate-400">
+                      <div className="flex items-center gap-3">
+                        <div className="relative w-10 h-10 shrink-0 flex items-center justify-center">
+                          <svg
+                            className="w-10 h-10 -rotate-90"
+                            viewBox="0 0 38 38"
+                          >
+                            <circle
+                              cx="19"
+                              cy="19"
+                              r={miniRingRadius}
+                              fill="none"
+                              stroke="rgba(148,163,184,0.14)"
+                              strokeWidth="3.5"
+                            />
+                            <circle
+                              cx="19"
+                              cy="19"
+                              r={miniRingRadius}
+                              fill="none"
+                              stroke={style.ringStroke}
+                              strokeWidth="3.5"
+                              strokeLinecap="round"
+                              strokeDasharray={miniRingCircumference}
+                              strokeDashoffset={scoreOffset}
+                              className="transition-all duration-500"
+                            />
+                          </svg>
+                          <span className="absolute text-[10px] font-mono font-bold text-white tabular-nums">
+                            {record.bestScore}
+                          </span>
+                        </div>
+
+                        <div>
+                          <div className="text-[11px] uppercase tracking-wider font-semibold text-slate-400">
+                            Best Score
+                          </div>
+                          <div className="flex items-center gap-1.5 text-sm font-bold text-white font-mono tabular-nums">
+                            <Trophy className="w-3.5 h-3.5 text-amber-400" />
+                            <span>{record.bestScore}%</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <span className="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-[#04111f]/85 border border-white/[0.08] text-slate-300 tabular-nums">
                         {record.count}{' '}
                         {record.count === 1 ? 'attempt' : 'attempts'}
                       </span>
                     </>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 text-slate-400">
-                      <Award className="w-4 h-4 text-slate-500" />
-                      Not attempted yet
-                    </span>
+                    <div className="flex items-center justify-between w-full">
+                      <span className="inline-flex items-center gap-2 text-xs text-slate-400">
+                        <span className="w-7 h-7 rounded-lg bg-[#04111f]/85 border border-white/[0.08] flex items-center justify-center">
+                          <Award className="w-3.5 h-3.5 text-slate-500" />
+                        </span>
+                        <span>Not attempted yet</span>
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/[0.04] border border-white/[0.08] text-slate-400">
+                        Ready
+                      </span>
+                    </div>
                   )}
                 </div>
 
                 <button
                   type="button"
                   onClick={() => onStartAssessment(assessment)}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#626ee3] hover:bg-[#7480f0] active:scale-[0.99] transition-all shadow-md shadow-[#626ee3]/25 cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-b from-indigo-500 to-[#5661d6] hover:from-indigo-400 hover:to-[#626ee3] border border-indigo-300/25 shadow-[0_8px_22px_-6px_rgba(99,102,241,0.6),inset_0_1px_0_rgba(255,255,255,0.22)] active:scale-[0.98] transition-all cursor-pointer"
                 >
                   {record ? (
                     <>
                       <RotateCcw className="w-4 h-4" />
-                      Retake Assessment
+                      <span>Retake Assessment</span>
                     </>
                   ) : (
                     <>
                       <Play className="w-4 h-4 fill-current" />
-                      Start Assessment
+                      <span>Start Assessment</span>
                     </>
                   )}
                 </button>
@@ -413,22 +498,30 @@ export const AssessmentsView: React.FC<AssessmentsViewProps> = ({
 
       {/* Recent Attempts Table */}
       {attempts.length > 0 && (
-        <section className="bg-[#15314b]/60 border border-slate-700/45 rounded-2xl p-6 space-y-4">
-          <h2 className="text-base font-bold text-white flex items-center gap-2">
-            <Trophy className="w-4 h-4 text-amber-400" />
-            Recent Assessment History
-          </h2>
-          <div className="overflow-x-auto rounded-xl border border-slate-700/50">
+        <section className="af-card rounded-2xl p-6 space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-base font-bold text-white flex items-center gap-2.5 tracking-tight">
+              <span className="w-8 h-8 rounded-lg bg-amber-500/12 border border-amber-400/25 flex items-center justify-center">
+                <Trophy className="w-4 h-4 text-amber-400" />
+              </span>
+              <span>Recent Assessment History</span>
+            </h2>
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono text-slate-400 bg-[#04111f]/85 border border-white/[0.08] tabular-nums">
+              {attempts.length} {attempts.length === 1 ? 'run' : 'runs'}
+            </span>
+          </div>
+
+          <div className="overflow-x-auto rounded-xl bg-[#04111f]/85 border border-white/[0.08]">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="bg-[#001528] text-xs uppercase tracking-wider text-slate-400 border-b border-slate-700/50">
-                  <th className="py-2.5 px-4">Assessment</th>
-                  <th className="py-2.5 px-4">Date</th>
-                  <th className="py-2.5 px-4">Passed</th>
-                  <th className="py-2.5 px-4">Score</th>
+                <tr className="bg-[#030e1a] text-[11px] uppercase tracking-wider text-slate-400 border-b border-white/[0.08]">
+                  <th className="py-3 px-4 font-semibold">Assessment</th>
+                  <th className="py-3 px-4 font-semibold">Date</th>
+                  <th className="py-3 px-4 font-semibold">Passed</th>
+                  <th className="py-3 px-4 font-semibold">Score</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-700/40">
+              <tbody className="divide-y divide-white/[0.06]">
                 {[...attempts]
                   .reverse()
                   .slice(0, 8)
@@ -450,25 +543,25 @@ export const AssessmentsView: React.FC<AssessmentsViewProps> = ({
                     return (
                       <tr
                         key={`${att.assessmentId}-${att.startedAt}-${idx}`}
-                        className="bg-[#02203c]/40 hover:bg-[#1c3d5c]/40"
+                        className="hover:bg-white/[0.03] transition-colors"
                       >
-                        <td className="py-2.5 px-4 font-medium text-white">
+                        <td className="py-3 px-4 font-medium text-white">
                           {meta?.title ?? att.assessmentId}
                         </td>
-                        <td className="py-2.5 px-4 text-slate-400 font-mono text-xs">
+                        <td className="py-3 px-4 text-slate-400 font-mono text-xs tabular-nums">
                           {formattedDate}
                         </td>
-                        <td className="py-2.5 px-4 font-mono text-xs text-slate-300">
+                        <td className="py-3 px-4 font-mono text-xs text-slate-300 tabular-nums">
                           {att.passedQuestionIds.length} / {totalQ || '?'}
                         </td>
-                        <td className="py-2.5 px-4">
+                        <td className="py-3 px-4">
                           <span
-                            className={`font-mono text-xs font-bold px-2 py-0.5 rounded-md ${
+                            className={`inline-flex items-center font-mono text-xs font-bold tabular-nums px-2.5 py-0.5 rounded-md border ${
                               att.scorePercent >= 75
-                                ? 'bg-emerald-500/15 text-emerald-300'
+                                ? 'bg-emerald-500/12 text-emerald-300 border-emerald-500/30'
                                 : att.scorePercent >= 50
-                                  ? 'bg-amber-500/15 text-amber-300'
-                                  : 'bg-rose-500/15 text-rose-300'
+                                  ? 'bg-amber-500/12 text-amber-300 border-amber-500/30'
+                                  : 'bg-rose-500/12 text-rose-300 border-rose-500/30'
                             }`}
                           >
                             {att.scorePercent}%

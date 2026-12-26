@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import {
+  ArrowRight,
   CheckCircle2,
-  ChevronRight,
   Circle,
   Clock,
+  Cpu,
   FolderKanban,
   Layers,
   Plus,
@@ -41,40 +42,45 @@ const DIFFICULTY_STYLES: Record<
     border: string;
     bar: string;
     dot: string;
-    ringBorder: string;
+    topGlow: string;
+    selectedRing: string;
   }
 > = {
   Easy: {
     text: 'text-emerald-400',
-    bg: 'bg-emerald-500/15',
-    border: 'border-emerald-500/30',
-    bar: 'bg-emerald-400',
-    dot: 'bg-emerald-400',
-    ringBorder: 'border-emerald-500/40',
+    bg: 'bg-emerald-500/12',
+    border: 'border-emerald-500/25',
+    bar: 'from-emerald-400 to-teal-400',
+    dot: 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]',
+    topGlow: 'from-emerald-400/50 via-emerald-400/10 to-transparent',
+    selectedRing: 'border-emerald-400/60 bg-emerald-500/10',
   },
   Medium: {
     text: 'text-sky-400',
-    bg: 'bg-sky-500/15',
-    border: 'border-sky-500/30',
-    bar: 'bg-sky-400',
-    dot: 'bg-sky-400',
-    ringBorder: 'border-sky-500/40',
+    bg: 'bg-sky-500/12',
+    border: 'border-sky-500/25',
+    bar: 'from-sky-400 to-indigo-400',
+    dot: 'bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.75)]',
+    topGlow: 'from-sky-400/50 via-sky-400/10 to-transparent',
+    selectedRing: 'border-sky-400/60 bg-sky-500/10',
   },
   Hard: {
     text: 'text-rose-400',
-    bg: 'bg-rose-500/15',
-    border: 'border-rose-500/30',
-    bar: 'bg-rose-400',
-    dot: 'bg-rose-400',
-    ringBorder: 'border-rose-500/40',
+    bg: 'bg-rose-500/12',
+    border: 'border-rose-500/25',
+    bar: 'from-rose-400 to-orange-400',
+    dot: 'bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.75)]',
+    topGlow: 'from-rose-400/50 via-rose-400/10 to-transparent',
+    selectedRing: 'border-rose-400/60 bg-rose-500/10',
   },
   'Very Hard': {
     text: 'text-violet-400',
-    bg: 'bg-violet-500/15',
-    border: 'border-violet-500/30',
-    bar: 'bg-violet-400',
-    dot: 'bg-violet-400',
-    ringBorder: 'border-violet-500/40',
+    bg: 'bg-violet-500/12',
+    border: 'border-violet-500/25',
+    bar: 'from-violet-400 to-fuchsia-400',
+    dot: 'bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.75)]',
+    topGlow: 'from-violet-400/50 via-violet-400/10 to-transparent',
+    selectedRing: 'border-violet-400/60 bg-violet-500/10',
   },
 };
 
@@ -167,72 +173,123 @@ export const QuestionsLibrary: React.FC<QuestionsLibraryProps> = ({
     setDifficultyFilter('all');
   };
 
-  // SVG Ring math
-  const radius = 34;
+  const radius = 38;
   const circumference = 2 * Math.PI * radius;
   const strokeOffset = circumference - (stats.pct / 100) * circumference;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      {/* Hero & Stats Strip */}
+      {/* Editorial Hero Header */}
+      <section className="relative overflow-hidden rounded-3xl af-card af-grid-bg p-6 sm:p-8">
+        <div className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-indigo-500/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-sky-500/10 blur-3xl" />
+
+        <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/12 border border-indigo-400/25 text-indigo-300 text-xs font-semibold tracking-wide mb-3.5">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>15 Core Categories · Live JS, TS & Python Runner</span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+              Master Technical{' '}
+              <span className="bg-gradient-to-r from-indigo-300 via-sky-300 to-emerald-300 bg-clip-text text-transparent">
+                Coding Interviews
+              </span>
+            </h1>
+            <p className="text-sm sm:text-[15px] text-slate-300/90 mt-2 leading-relaxed">
+              Practice curated algorithmic problems in a 4-pane IDE with progressive hints, Big-O analyses, and instant test verification — or author your own custom problems in Studio.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={onPickRandom}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-b from-indigo-500 to-[#5661d6] hover:from-indigo-400 hover:to-[#626ee3] border border-indigo-300/25 shadow-[0_8px_22px_-6px_rgba(99,102,241,0.6),inset_0_1px_0_rgba(255,255,255,0.22)] transition-all active:scale-[0.98] cursor-pointer"
+            >
+              <Shuffle className="w-4 h-4" />
+              <span>Practice Random</span>
+            </button>
+            <button
+              type="button"
+              onClick={onOpenStudio}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-100 bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] transition-all active:scale-[0.98] cursor-pointer"
+            >
+              <Plus className="w-4 h-4 text-indigo-300" />
+              <span>New Question</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Bento Progress & Difficulty Grid */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Overall Progress Ring Card */}
-        <div className="lg:col-span-4 bg-gradient-to-br from-[#15314b] to-[#0c233a] border border-slate-700/50 rounded-2xl p-5 flex items-center gap-5 shadow-lg shadow-black/20">
+        {/* Mastery Ring Card */}
+        <div className="lg:col-span-4 af-card rounded-2xl p-5 flex items-center gap-5">
           <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
-            <svg className="w-24 h-24 -rotate-90" viewBox="0 0 84 84">
+            <svg className="w-24 h-24 -rotate-90" viewBox="0 0 92 92">
+              <defs>
+                <linearGradient id="masteryGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#34d399" />
+                  <stop offset="55%" stopColor="#6366f1" />
+                  <stop offset="100%" stopColor="#38bdf8" />
+                </linearGradient>
+              </defs>
               <circle
-                cx="42"
-                cy="42"
+                cx="46"
+                cy="46"
                 r={radius}
                 fill="none"
-                stroke="#001528"
-                strokeWidth="7"
+                stroke="rgba(148,163,184,0.12)"
+                strokeWidth="7.5"
               />
               <circle
-                cx="42"
-                cy="42"
+                cx="46"
+                cy="46"
                 r={radius}
                 fill="none"
-                stroke="#626ee3"
-                strokeWidth="7"
+                stroke="url(#masteryGrad)"
+                strokeWidth="7.5"
                 strokeLinecap="round"
                 strokeDasharray={circumference}
                 strokeDashoffset={strokeOffset}
-                className="transition-all duration-700 ease-out"
+                className="transition-all duration-700 ease-out drop-shadow-[0_0_8px_rgba(99,102,241,0.5)]"
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-xl font-bold text-white">{stats.pct}%</span>
-              <span className="text-[10px] uppercase tracking-wider text-slate-400">
-                Done
+              <span className="text-xl font-extrabold text-white tabular-nums">
+                {stats.pct}%
+              </span>
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                Mastery
               </span>
             </div>
           </div>
 
-          <div className="min-w-0">
-            <h1 className="text-lg font-bold text-white tracking-tight">
-              Coding Interview Library
-            </h1>
-            <p className="text-sm text-slate-300 mt-1">
-              <span className="font-semibold text-white">{stats.solved}</span>{' '}
-              of <span className="font-semibold text-white">{stats.total}</span>{' '}
-              questions completed
+          <div className="min-w-0 flex-1">
+            <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Overall Progress
+            </div>
+            <p className="text-lg font-bold text-white mt-1 tabular-nums">
+              {stats.solved}{' '}
+              <span className="text-sm font-medium text-slate-400">
+                / {stats.total} completed
+              </span>
             </p>
-            <div className="flex items-center gap-3 mt-2.5 text-xs text-slate-400">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-amber-400" />
+            <div className="flex flex-wrap items-center gap-3 mt-3 text-xs text-slate-400 tabular-nums">
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/20 text-amber-300">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                 {stats.inProgress} In Progress
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-slate-500" />
-                {Math.max(0, stats.total - stats.solved - stats.inProgress)}{' '}
-                Remaining
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-500/10 border border-slate-500/20 text-slate-300">
+                <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                {Math.max(0, stats.total - stats.solved - stats.inProgress)} Left
               </span>
             </div>
           </div>
         </div>
 
-        {/* 4 Difficulty Progress Cards */}
+        {/* 4 Difficulty Cards */}
         <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-3.5">
           {DIFFICULTY_ORDER.map((diff) => {
             const style = DIFFICULTY_STYLES[diff];
@@ -250,38 +307,39 @@ export const QuestionsLibrary: React.FC<QuestionsLibraryProps> = ({
                 onClick={() =>
                   setDifficultyFilter((prev) => (prev === diff ? 'all' : diff))
                 }
-                className={`text-left rounded-2xl p-4 border transition-all cursor-pointer flex flex-col justify-between ${
-                  isSelected
-                    ? `bg-[#1c3d5c] ${style.ringBorder} ring-1 ring-[#626ee3]/50 shadow-lg`
-                    : 'bg-[#15314b]/80 border-slate-700/50 hover:bg-[#1c3d5c]/70 hover:border-slate-600/70'
+                className={`relative overflow-hidden text-left rounded-2xl p-4 af-card af-card-hover cursor-pointer ${
+                  isSelected ? style.selectedRing : ''
                 }`}
               >
+                <div
+                  className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${style.topGlow}`}
+                />
                 <div className="flex items-center justify-between gap-2">
-                  <span className={`text-sm font-semibold ${style.text}`}>
+                  <span
+                    className={`inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider ${style.text}`}
+                  >
+                    <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} />
                     {diff}
                   </span>
-                  <span
-                    className={`text-xs font-mono px-2 py-0.5 rounded-full ${style.bg} ${style.text}`}
-                  >
+                  <span className="text-[11px] font-mono text-slate-400 tabular-nums">
                     {dPct}%
                   </span>
                 </div>
 
-                <div className="mt-4">
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-2xl font-bold text-white">
-                      {dStats.solved}
-                    </span>
-                    <span className="text-sm text-slate-400">
-                      / {dStats.total}
-                    </span>
-                  </div>
-                  <div className="w-full h-1.5 bg-[#001528] rounded-full overflow-hidden mt-2.5">
-                    <div
-                      className={`h-full rounded-full transition-all duration-500 ${style.bar}`}
-                      style={{ width: `${dPct}%` }}
-                    />
-                  </div>
+                <div className="mt-3 flex items-baseline gap-1 tabular-nums">
+                  <span className="text-2xl font-extrabold text-white">
+                    {dStats.solved}
+                  </span>
+                  <span className="text-sm font-medium text-slate-500">
+                    / {dStats.total}
+                  </span>
+                </div>
+
+                <div className="mt-3 h-1.5 w-full rounded-full bg-[#030d18] overflow-hidden">
+                  <div
+                    className={`h-full rounded-full bg-gradient-to-r ${style.bar} transition-all duration-500`}
+                    style={{ width: `${dPct}%` }}
+                  />
                 </div>
               </button>
             );
@@ -289,236 +347,199 @@ export const QuestionsLibrary: React.FC<QuestionsLibraryProps> = ({
         </div>
       </section>
 
-      {/* Filter Bar */}
-      <section className="bg-[#15314b]/75 border border-slate-700/50 rounded-2xl p-4 flex flex-col xl:flex-row xl:items-center gap-3.5 justify-between">
-        <div className="flex flex-wrap items-center gap-3 flex-1">
-          {/* Search Input */}
-          <div className="relative flex-1 min-w-[220px] max-w-sm">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search questions or categories..."
-              className="w-full pl-10 pr-9 py-2 rounded-lg bg-[#001528] border border-slate-700/60 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:border-[#626ee3] focus:ring-1 focus:ring-[#626ee3]"
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch('')}
-                aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-
-          {/* Group By Toggle */}
-          <div className="inline-flex items-center p-1 rounded-lg bg-[#001528] border border-slate-700/60">
+      {/* Command-style Filter Bar */}
+      <section className="af-card rounded-2xl p-3.5 flex flex-col lg:flex-row lg:items-center gap-3">
+        {/* Search Input */}
+        <div className="relative flex-1 min-w-[220px]">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by problem title, category, or difficulty..."
+            className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-[#04111f]/90 border border-white/[0.08] text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+          />
+          {search && (
             <button
               type="button"
-              onClick={() => setGroupBy('category')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
-                groupBy === 'category'
-                  ? 'bg-[#626ee3] text-white shadow-sm'
-                  : 'text-slate-300 hover:text-white'
-              }`}
+              onClick={() => setSearch('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
+              aria-label="Clear search"
             >
-              <FolderKanban className="w-3.5 h-3.5" />
-              Category
-            </button>
-            <button
-              type="button"
-              onClick={() => setGroupBy('difficulty')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
-                groupBy === 'difficulty'
-                  ? 'bg-[#626ee3] text-white shadow-sm'
-                  : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              <Layers className="w-3.5 h-3.5" />
-              Difficulty
-            </button>
-          </div>
-
-          {/* Status Filter */}
-          <select
-            aria-label="Filter by status"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-            className="px-3 py-2 rounded-lg bg-[#001528] border border-slate-700/60 text-xs font-medium text-slate-200 focus:outline-none focus:border-[#626ee3] cursor-pointer"
-          >
-            <option value="all">All Statuses</option>
-            <option value="unsolved">Unsolved</option>
-            <option value="in_progress">In Progress</option>
-            <option value="completed">Completed</option>
-          </select>
-
-          {/* Difficulty Filter */}
-          <select
-            aria-label="Filter by difficulty"
-            value={difficultyFilter}
-            onChange={(e) =>
-              setDifficultyFilter(e.target.value as DifficultyFilter)
-            }
-            className="px-3 py-2 rounded-lg bg-[#001528] border border-slate-700/60 text-xs font-medium text-slate-200 focus:outline-none focus:border-[#626ee3] cursor-pointer"
-          >
-            <option value="all">All Difficulties</option>
-            {DIFFICULTY_ORDER.map((diff) => (
-              <option key={diff} value={diff}>
-                {diff}
-              </option>
-            ))}
-          </select>
-
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="text-xs font-medium text-slate-400 hover:text-white underline underline-offset-2 cursor-pointer"
-            >
-              Reset
+              <X className="w-4 h-4" />
             </button>
           )}
         </div>
 
-        {/* Action Buttons */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        {/* Status Pills */}
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-[#04111f]/80 border border-white/[0.06] overflow-x-auto no-scrollbar">
+          {(
+            [
+              { id: 'all', label: 'All' },
+              { id: 'unsolved', label: 'Unsolved' },
+              { id: 'in_progress', label: 'In Progress' },
+              { id: 'completed', label: 'Solved' },
+            ] as const
+          ).map((st) => {
+            const active = statusFilter === st.id;
+            return (
+              <button
+                key={st.id}
+                type="button"
+                onClick={() => setStatusFilter(st.id)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                  active
+                    ? 'bg-indigo-500/20 text-indigo-200 border border-indigo-400/35'
+                    : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                }`}
+              >
+                {st.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Group By Toggle */}
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-[#04111f]/80 border border-white/[0.06] shrink-0">
           <button
             type="button"
-            onClick={onPickRandom}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-200 bg-[#001528] hover:bg-[#1c3d5c] border border-slate-700/60 hover:border-[#626ee3]/60 transition-all cursor-pointer"
+            onClick={() => setGroupBy('category')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              groupBy === 'category'
+                ? 'bg-[#143252] text-white border border-white/15'
+                : 'text-slate-400 hover:text-slate-200 border border-transparent'
+            }`}
           >
-            <Shuffle className="w-3.5 h-3.5 text-[#818cf8]" />
-            Pick Random
+            <FolderKanban className="w-3.5 h-3.5" />
+            Category
           </button>
           <button
             type="button"
-            onClick={onOpenStudio}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-white bg-[#626ee3] hover:bg-[#7480f0] transition-all shadow-sm shadow-[#626ee3]/30 cursor-pointer"
+            onClick={() => setGroupBy('difficulty')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              groupBy === 'difficulty'
+                ? 'bg-[#143252] text-white border border-white/15'
+                : 'text-slate-400 hover:text-slate-200 border border-transparent'
+            }`}
           >
-            <Plus className="w-4 h-4" />
-            New Question
+            <Layers className="w-3.5 h-3.5" />
+            Difficulty
           </button>
         </div>
+
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition-colors shrink-0 cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+            Reset
+          </button>
+        )}
       </section>
 
       {/* Grouped Question Cards */}
       {groupedQuestions.length === 0 ? (
-        <div className="bg-[#15314b]/50 border border-slate-700/40 rounded-2xl p-12 text-center">
-          <p className="text-slate-300 font-medium">
-            No questions match your current filters.
+        <div className="af-card rounded-2xl p-12 text-center">
+          <p className="text-base font-semibold text-white">
+            No questions match your current filters
+          </p>
+          <p className="text-sm text-slate-400 mt-1">
+            Try clearing your search query or switching difficulty/status filters.
           </p>
           <button
             type="button"
             onClick={resetFilters}
-            className="mt-4 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-[#626ee3] hover:bg-[#7480f0] transition-colors cursor-pointer"
+            className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-500 hover:bg-indigo-400 transition-colors cursor-pointer"
           >
-            Clear All Filters
+            Reset Filters
           </button>
         </div>
       ) : (
         <div className="space-y-8">
           {groupedQuestions.map(([groupName, groupItems]) => {
-            const groupSolved = groupItems.filter(
+            const solvedInGroup = groupItems.filter(
               (q) => getStatus(q.id) === 'completed',
             ).length;
-            const isDifficultyGroup = groupBy === 'difficulty';
-            const diffStyle = isDifficultyGroup
-              ? DIFFICULTY_STYLES[groupName as Difficulty]
-              : null;
 
             return (
               <section key={groupName} className="space-y-3.5">
-                <div className="flex items-center justify-between border-b border-slate-700/40 pb-2.5">
-                  <div className="flex items-center gap-2.5">
-                    {diffStyle ? (
-                      <span
-                        className={`w-2.5 h-2.5 rounded-full ${diffStyle.dot}`}
-                      />
-                    ) : (
-                      <span className="w-2.5 h-2.5 rounded-sm bg-[#626ee3]" />
-                    )}
-                    <h2
-                      className={`text-base font-bold tracking-tight ${
-                        diffStyle ? diffStyle.text : 'text-white'
-                      }`}
-                    >
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <h2 className="text-base font-bold tracking-tight text-white">
                       {groupName}
                     </h2>
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/[0.05] border border-white/[0.08] text-slate-300 tabular-nums">
+                      {solvedInGroup} / {groupItems.length} solved
+                    </span>
                   </div>
-                  <span className="text-xs font-mono text-slate-400 bg-[#001528] px-2.5 py-1 rounded-full border border-slate-700/50">
-                    {groupSolved} / {groupItems.length} solved
-                  </span>
+                  <div className="hidden sm:block flex-1 h-px bg-gradient-to-r from-white/[0.08] to-transparent max-w-md" />
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
                   {groupItems.map((q) => {
-                    const status = getStatus(q.id);
-                    const style = DIFFICULTY_STYLES[q.difficulty];
+                    const st = getStatus(q.id);
+                    const diffStyle = DIFFICULTY_STYLES[q.difficulty];
 
                     return (
                       <button
                         key={q.id}
                         type="button"
                         onClick={() => onSelectQuestion(q.id)}
-                        className="group text-left bg-[#15314b]/75 hover:bg-[#1c3d5c]/95 border border-slate-700/45 hover:border-[#626ee3]/75 rounded-xl p-4 transition-all duration-150 shadow-sm hover:shadow-md hover:shadow-[#626ee3]/10 flex flex-col justify-between gap-3 cursor-pointer"
+                        className="group text-left af-card af-card-hover rounded-2xl p-4 flex flex-col justify-between gap-3.5 cursor-pointer"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex items-start gap-3 min-w-0">
                             <span className="mt-0.5 shrink-0">
-                              {status === 'completed' ? (
-                                <CheckCircle2
-                                  className="w-5 h-5 text-emerald-400"
-                                  aria-label="Completed"
-                                />
-                              ) : status === 'in_progress' ? (
-                                <Clock
-                                  className="w-5 h-5 text-amber-400"
-                                  aria-label="In Progress"
-                                />
+                              {st === 'completed' ? (
+                                <CheckCircle2 className="w-5 h-5 text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.45)]" />
+                              ) : st === 'in_progress' ? (
+                                <Clock className="w-5 h-5 text-amber-400" />
                               ) : (
-                                <Circle
-                                  className="w-5 h-5 text-slate-500 group-hover:text-slate-400"
-                                  aria-label="Unsolved"
-                                />
+                                <Circle className="w-5 h-5 text-slate-600 group-hover:text-indigo-400/70 transition-colors" />
                               )}
                             </span>
                             <div className="min-w-0">
-                              <h3 className="text-sm font-semibold text-slate-100 group-hover:text-white leading-snug truncate">
+                              <h3 className="text-[15px] font-semibold text-slate-100 group-hover:text-white transition-colors truncate">
                                 {q.title}
                               </h3>
-                              <p className="text-xs text-slate-400 mt-1 line-clamp-1">
-                                {q.optimalComplexity.time} time ·{' '}
-                                {q.optimalComplexity.space} space
-                              </p>
+                              <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                <span
+                                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-semibold border ${diffStyle.bg} ${diffStyle.border} ${diffStyle.text}`}
+                                >
+                                  <span
+                                    className={`w-1.5 h-1.5 rounded-full ${diffStyle.dot}`}
+                                  />
+                                  {q.difficulty}
+                                </span>
+                                {groupBy === 'difficulty' && (
+                                  <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-white/[0.04] border border-white/[0.08] text-slate-300">
+                                    {q.category}
+                                  </span>
+                                )}
+                                {q.isCustom && (
+                                  <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-500/15 border border-indigo-400/30 text-indigo-300">
+                                    Custom
+                                  </span>
+                                )}
+                              </div>
                             </div>
                           </div>
 
-                          <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-[#818cf8] group-hover:translate-x-0.5 transition-all shrink-0 mt-0.5" />
+                          <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-indigo-300 group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2 pt-1">
-                          <span
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${style.bg} ${style.text} ${style.border}`}
-                          >
-                            <span
-                              className={`w-1.5 h-1.5 rounded-full ${style.dot}`}
-                            />
-                            {q.difficulty}
-                          </span>
-
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#001528]/80 text-slate-300 border border-slate-700/50">
-                            {q.category}
-                          </span>
-
-                          {q.isCustom && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#626ee3]/20 text-[#a5b4fc] border border-[#626ee3]/40">
-                              <Sparkles className="w-3 h-3" />
-                              Custom
+                        <div className="pt-2.5 border-t border-white/[0.06] flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                          <span className="inline-flex items-center gap-1.5 font-mono truncate">
+                            <Cpu className="w-3.5 h-3.5 text-indigo-400/80 shrink-0" />
+                            <span className="truncate">
+                              {q.optimalComplexity.time}
                             </span>
-                          )}
+                          </span>
+                          <span className="font-mono text-slate-500 shrink-0">
+                            {q.testCases.length} tests
+                          </span>
                         </div>
                       </button>
                     );
